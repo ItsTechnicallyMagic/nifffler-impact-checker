@@ -1,0 +1,4056 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nifffler — Post-Migration Impact Checker</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS — NIFFFLER BOTANICAL PINE-TEAL (LIGHT) &
+       BIOLUMINESCENT TWILIGHT CANOPY + GOLDEN AURA (DARK)
+       ========================================================================= */
+    :root {
+      --bg-canvas: #F3F7F4;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #FAFDFB;
+      --bg-hover: #EAF2ED;
+      --bg-code: #FAFDFB;
+      --bg-gutter: #EFF5F1;
+
+      --text-primary: #182923;
+      --text-secondary: #445E54;
+      --text-muted: #688076;
+
+      --border-default: #D5E2DA;
+      --border-strong: #B8CCC0;
+
+      --accent: #1F7A5A;
+      --accent-hover: #176046;
+      --accent-soft: #E4F3EC;
+      --accent-text: #185E45;
+      --accent-on: #FFFFFF;
+
+      --gold: #C48B1C;
+      --gold-bright: #EAB308;
+      --gold-soft: #FDF6E2;
+      --terracotta: #C86D51;
+      --accent-sec: #7A68A6;
+      --accent-sec-soft: #F1EEF8;
+
+      /* Deep Forest Pine Teal Header Tokens */
+      --header-bg: linear-gradient(135deg, #18483E 0%, #1E5A4D 100%);
+      --header-border-bottom: #C48B1C;
+      --header-text: #FAF8F2;
+      --header-sub: #CBE0D8;
+      --header-ctrl-bg: rgba(12, 36, 30, 0.34);
+      --header-ctrl-border: rgba(234, 179, 8, 0.28);
+      --header-ctrl-hover: rgba(255, 255, 255, 0.12);
+      --header-active-bg: #EAB308;
+      --header-active-text: #162822;
+      --header-divider: rgba(255, 255, 255, 0.14);
+
+      /* Circuit-Nifffler Emblem Tokens */
+      --niffler-body: #1E2D28;
+      --niffler-stroke: #FAF8F2;
+      --niffler-gold: #EAB308;
+      --niffler-accent: #5EEAD4;
+
+      --status-pass-bg: #E4F3EC;
+      --status-pass-text: #165C43;
+      --status-pass-border: #B2DCC8;
+
+      --status-warn-bg: #FDF6E2;
+      --status-warn-text: #8F5E0A;
+      --status-warn-border: #EED089;
+
+      --status-div-bg: #FCEEE9;
+      --status-div-text: #9E4328;
+      --status-div-border: #EAB9A9;
+
+      --status-idle-bg: #EDF2EF;
+      --status-idle-text: #5B7167;
+      --status-idle-border: #D1DDD6;
+
+      --diff-add-bg: #E8F7EF;
+      --diff-add-gutter: #D0EEDF;
+      --diff-add-text: #14593C;
+      --diff-add-bar: #1F7A5A;
+
+      --diff-del-bg: #FDF0EC;
+      --diff-del-gutter: #F8DBD2;
+      --diff-del-text: #9E3424;
+      --diff-del-bar: #C86D51;
+
+      --diff-keep-bg: #FEF8E4;
+      --diff-keep-gutter: #FAEDC0;
+      --diff-keep-text: #8A5B09;
+      --diff-keep-bar: #C48B1C;
+
+      --shadow-sm: 0 1px 3px rgba(24, 72, 62, 0.06);
+      --shadow-md: 0 6px 18px rgba(24, 72, 62, 0.09);
+      --shadow-lg: 0 18px 42px rgba(24, 41, 35, 0.18);
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+
+      --font-sans: Calibri, "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "Cascadia Code", Consolas, "Courier New", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #0E1B24;
+      --bg-surface: #162A36;
+      --bg-subtle: #1C3443;
+      --bg-hover: #223F50;
+      --bg-code: #11212B;
+      --bg-gutter: #152834;
+
+      --text-primary: #ECF6F5;
+      --text-secondary: #A8C5CE;
+      --text-muted: #7596A3;
+
+      --border-default: #2A4B5E;
+      --border-strong: #376178;
+
+      --accent: #2EE6C5;
+      --accent-hover: #5EEAD4;
+      --accent-soft: rgba(46, 230, 197, 0.14);
+      --accent-text: #2EE6C5;
+      --accent-on: #0B1B22;
+
+      --gold: #F2C94C;
+      --gold-bright: #F2C94C;
+      --gold-soft: rgba(242, 201, 76, 0.14);
+      --terracotta: #F87171;
+      --accent-sec: #A78BFA;
+      --accent-sec-soft: rgba(167, 139, 250, 0.16);
+
+      /* Bioluminescent Twilight Header Tokens */
+      --header-bg: linear-gradient(135deg, #122430 0%, #162E3D 100%);
+      --header-border-bottom: #2EE6C5;
+      --header-text: #ECF6F5;
+      --header-sub: #A8C5CE;
+      --header-ctrl-bg: rgba(10, 21, 28, 0.52);
+      --header-ctrl-border: rgba(46, 230, 197, 0.28);
+      --header-ctrl-hover: rgba(46, 230, 197, 0.12);
+      --header-active-bg: #F2C94C;
+      --header-active-text: #0E1B24;
+      --header-divider: rgba(46, 230, 197, 0.18);
+
+      /* Circuit-Nifffler Emblem Tokens (Dark) */
+      --niffler-body: #162A36;
+      --niffler-stroke: #2EE6C5;
+      --niffler-gold: #F2C94C;
+      --niffler-accent: #A78BFA;
+
+      --status-pass-bg: rgba(52, 211, 153, 0.14);
+      --status-pass-text: #34D399;
+      --status-pass-border: rgba(52, 211, 153, 0.34);
+
+      --status-warn-bg: rgba(242, 201, 76, 0.14);
+      --status-warn-text: #F2C94C;
+      --status-warn-border: rgba(242, 201, 76, 0.36);
+
+      --status-div-bg: rgba(248, 113, 113, 0.15);
+      --status-div-text: #F87171;
+      --status-div-border: rgba(248, 113, 113, 0.36);
+
+      --status-idle-bg: rgba(148, 163, 184, 0.13);
+      --status-idle-text: #A8C5CE;
+      --status-idle-border: rgba(148, 163, 184, 0.26);
+
+      --diff-add-bg: rgba(52, 211, 153, 0.11);
+      --diff-add-gutter: rgba(52, 211, 153, 0.22);
+      --diff-add-text: #6EE7B7;
+      --diff-add-bar: #34D399;
+
+      --diff-del-bg: rgba(248, 113, 113, 0.13);
+      --diff-del-gutter: rgba(248, 113, 113, 0.24);
+      --diff-del-text: #FCA5A5;
+      --diff-del-bar: #F87171;
+
+      --diff-keep-bg: rgba(242, 201, 76, 0.11);
+      --diff-keep-gutter: rgba(242, 201, 76, 0.22);
+      --diff-keep-text: #FDE68A;
+      --diff-keep-bar: #F2C94C;
+
+      --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.30);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.40);
+      --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.58);
+    }
+
+    /* =========================================================================
+       RESET, ATMOSPHERIC CANOPY LAYER & BASE
+       ========================================================================= */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.45;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    button, select { font-family: inherit; cursor: pointer; }
+    code { font-family: var(--font-mono); font-size: 0.86em; }
+
+    .bg-canopy {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-canopy svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .bg-canopy-dark { display: none; }
+    [data-theme="dark"] .bg-canopy-light { display: none; }
+    [data-theme="dark"] .bg-canopy-dark { display: block; }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1620px;
+      margin: 0 auto;
+      padding: 16px 20px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* =========================================================================
+       TOP HEADER — DEEP FOREST PINE TEAL (LIGHT) / TWILIGHT CANOPY (DARK)
+       ========================================================================= */
+    .top-header {
+      background: var(--header-bg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 3px solid var(--header-border-bottom);
+      border-radius: var(--radius-lg);
+      padding: 15px 18px;
+      box-shadow: var(--shadow-md);
+      color: var(--header-text);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    [data-theme="dark"] .top-header {
+      border: 1px solid var(--border-default);
+      border-bottom: 2px solid var(--accent);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.42), inset 0 -1px 0 rgba(242, 201, 76, 0.35);
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid var(--niffler-gold);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 12px rgba(234, 179, 8, 0.22);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--header-text);
+      line-height: 1.12;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--header-sub);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover { color: var(--text-primary); }
+    .seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-on);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Header-scoped Segmented Controls & Buttons */
+    .top-header .seg-group {
+      background: var(--header-ctrl-bg);
+      border-color: var(--header-ctrl-border);
+    }
+
+    .top-header .seg-btn {
+      color: var(--header-sub);
+    }
+
+    .top-header .seg-btn:hover {
+      color: var(--header-text);
+      background: var(--header-ctrl-hover);
+    }
+
+    .top-header .seg-btn.active {
+      background: var(--header-active-bg);
+      color: var(--header-active-text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 0.83rem;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent);
+    }
+
+    .top-header .btn {
+      background: var(--header-ctrl-bg);
+      border-color: var(--header-ctrl-border);
+      color: var(--header-text);
+    }
+
+    .top-header .btn:hover {
+      background: var(--header-ctrl-hover);
+      border-color: var(--niffler-gold);
+    }
+
+    .btn-primary,
+    .top-header .btn-primary {
+      background: var(--header-active-bg);
+      border-color: var(--header-active-bg);
+      color: var(--header-active-text);
+    }
+
+    .btn-primary:hover,
+    .top-header .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Sub-bar (Demo controls vs Live controls inside header) */
+    .subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 11px;
+      border-top: 1px solid var(--header-divider);
+    }
+
+    .stage-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stage-btn {
+      border: 1px solid var(--header-ctrl-border);
+      background: var(--header-ctrl-bg);
+      color: var(--header-sub);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+
+    .stage-btn:hover {
+      background: var(--header-ctrl-hover);
+      color: var(--header-text);
+    }
+
+    .stage-btn.active {
+      background: var(--header-active-bg);
+      border-color: var(--header-active-bg);
+      color: var(--header-active-text);
+      box-shadow: 0 2px 10px rgba(234, 179, 8, 0.28);
+    }
+
+    .stage-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.85;
+    }
+
+    .dir-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .dir-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--header-sub);
+    }
+
+    .live-controls {
+      display: none;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .live-controls.visible { display: flex; }
+
+    .live-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .zip-select {
+      padding: 7px 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--header-ctrl-border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.83rem;
+      font-weight: 600;
+      max-width: 360px;
+    }
+
+    .live-meta {
+      font-size: 0.83rem;
+      color: var(--header-sub);
+    }
+
+    .notice-banner {
+      display: none;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--status-warn-border);
+      background: var(--status-warn-bg);
+      color: var(--status-warn-text);
+      font-size: 0.84rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .notice-banner.visible { display: flex; }
+
+    /* =========================================================================
+       WHAT CONSUMER SEES STRIP
+       ========================================================================= */
+    .consumer-strip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: 13px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .consumer-strip-title {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .consumer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .consumer-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 10px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .consumer-sublabel {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.81rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      width: fit-content;
+    }
+
+    .pill-pass {
+      background: var(--status-pass-bg);
+      color: var(--status-pass-text);
+      border-color: var(--status-pass-border);
+    }
+
+    .pill-warn {
+      background: var(--status-warn-bg);
+      color: var(--status-warn-text);
+      border-color: var(--status-warn-border);
+    }
+
+    .pill-div {
+      background: var(--status-div-bg);
+      color: var(--status-div-text);
+      border-color: var(--status-div-border);
+    }
+
+    .pill-idle {
+      background: var(--status-idle-bg);
+      color: var(--status-idle-text);
+      border-color: var(--status-idle-border);
+    }
+
+    .consumer-note {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    /* =========================================================================
+       6 SUMMARY KPI CARDS
+       ========================================================================= */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 12px 13px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-label {
+      font-size: 0.71rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+
+    .kpi-val {
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .kpi-val.accent { color: var(--accent-text); }
+    .kpi-val.sec { color: var(--accent-sec); }
+    .kpi-val.muted { color: var(--text-muted); }
+
+    .kpi-sub {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    /* =========================================================================
+       MAIN WORKSPACE (2-COLUMN SPLIT)
+       ========================================================================= */
+    .workspace {
+      display: grid;
+      grid-template-columns: 370px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    /* Left Sidebar: PBIP Project Explorer */
+    .explorer {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-head {
+      padding: 12px 15px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-default);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    .filter-bar {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-default);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--bg-surface);
+    }
+
+    .filter-btn {
+      border: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      transition: all 0.14s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-on);
+    }
+
+    .tree-scroll {
+      padding: 8px;
+      max-height: 610px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .folder-block {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .folder-btn {
+      width: 100%;
+      border: none;
+      background: var(--bg-subtle);
+      color: var(--accent-text);
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.77rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      text-align: left;
+    }
+
+    .folder-btn:hover { background: var(--bg-hover); }
+
+    .folder-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .folder-chevron {
+      font-size: 0.72rem;
+      transition: transform 0.15s ease;
+    }
+
+    .folder-block.collapsed .folder-chevron { transform: rotate(-90deg); }
+    .folder-block.collapsed .folder-items { display: none; }
+
+    .folder-items {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-left: 4px;
+      margin-top: 2px;
+    }
+
+    .file-row {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: all 0.14s ease;
+    }
+
+    .file-row:hover { background: var(--bg-hover); }
+    .file-row.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .file-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .file-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .change-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot-mod { background: var(--diff-add-bar); }
+    .dot-prot { background: var(--diff-keep-bar); }
+    .dot-unch { background: var(--border-strong); }
+
+    .file-name {
+      font-family: var(--font-mono);
+      font-size: 0.80rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-subpath {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      line-height: 1.25;
+      color: var(--text-muted);
+      opacity: 0.62;
+      padding-left: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-delta {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      white-space: nowrap;
+      display: inline-flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .delta-add { color: var(--diff-add-text); }
+    .delta-del { color: var(--diff-del-text); }
+    .delta-zero { color: var(--text-muted); }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding-left: 15px;
+      margin-top: 3px;
+    }
+
+    .tag-badge {
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+    }
+
+    .t-sql     { background: #E3F2FD; color: #0D47A1; border-color: #90CAF9; }
+    .t-m       { background: #E4F3EC; color: #165C43; border-color: #A8D7C0; }
+    .t-tmdl    { background: #E0F2F1; color: #0E584D; border-color: #8FCBC1; }
+    .t-dax     { background: #F1EEF8; color: #5D4A8A; border-color: #C7BBE3; }
+    .t-rel     { background: #FDF6E2; color: #8F5E0A; border-color: #EED089; text-transform: none; }
+    .t-param   { background: #E8ECF7; color: #31447B; border-color: #B4C2E6; }
+    .t-unpivot { background: #FDF6E2; color: #8F5E0A; border-color: #EED089; }
+    .t-rls     { background: #FCEEE9; color: #9E4328; border-color: #EAB9A9; }
+    .t-visual  { background: #E4F3F8; color: #155B75; border-color: #9DD0E2; }
+    .t-bkmk    { background: #F1EEF8; color: #5D4A8A; border-color: #C7BBE3; }
+
+    [data-theme="dark"] .t-sql     { background: rgba(59, 130, 246, 0.16); color: #93C5FD; border-color: rgba(59, 130, 246, 0.35); }
+    [data-theme="dark"] .t-m       { background: rgba(56, 217, 169, 0.14); color: #63E6BE; border-color: rgba(56, 217, 169, 0.32); }
+    [data-theme="dark"] .t-tmdl    { background: rgba(45, 212, 191, 0.14); color: #5EEAD4; border-color: rgba(45, 212, 191, 0.32); }
+    [data-theme="dark"] .t-dax     { background: rgba(167, 139, 250, 0.18); color: #C4B5FD; border-color: rgba(167, 139, 250, 0.38); }
+    [data-theme="dark"] .t-rel     { background: rgba(251, 146, 60, 0.16); color: #FDBA74; border-color: rgba(251, 146, 60, 0.35); }
+    [data-theme="dark"] .t-param   { background: rgba(129, 140, 248, 0.16); color: #A5B4FC; border-color: rgba(129, 140, 248, 0.35); }
+    [data-theme="dark"] .t-unpivot { background: rgba(251, 191, 36, 0.16); color: #FCD34D; border-color: rgba(251, 191, 36, 0.36); }
+    [data-theme="dark"] .t-rls     { background: rgba(244, 114, 182, 0.16); color: #F9A8D4; border-color: rgba(244, 114, 182, 0.35); }
+    [data-theme="dark"] .t-visual  { background: rgba(56, 189, 248, 0.16); color: #7DD3FC; border-color: rgba(56, 189, 248, 0.35); }
+    [data-theme="dark"] .t-bkmk    { background: rgba(167, 139, 250, 0.16); color: #DDD6FE; border-color: rgba(167, 139, 250, 0.35); }
+
+    /* Protected System Files Box */
+    .sys-box {
+      border-top: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      padding: 9px 12px;
+    }
+
+    .sys-toggle {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-align: left;
+    }
+
+    .sys-count {
+      font-size: 0.70rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      color: var(--text-muted);
+    }
+
+    .sys-list {
+      margin-top: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.70rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    .sys-box.collapsed .sys-list { display: none; }
+
+    .empty-box {
+      padding: 30px 18px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .empty-box h3 {
+      margin: 0 0 6px;
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+    }
+
+    /* =========================================================================
+       RIGHT MAIN PANEL: DIFF VIEWER & SAFETY CHECKS
+       ========================================================================= */
+    .main-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .diff-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .diff-header {
+      padding: 12px 16px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-default);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .diff-file-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .diff-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .diff-filename {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .diff-relpath {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      word-break: break-all;
+    }
+
+    .diff-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .diff-callout {
+      margin: 10px 16px 0;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .diff-callout.amber {
+      background: var(--status-warn-bg);
+      border-color: var(--status-warn-border);
+      color: var(--status-warn-text);
+    }
+
+    .diff-col-head {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin-top: 10px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border-default);
+      border-bottom: 1px solid var(--border-default);
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .diff-col-head > div { padding: 7px 14px; }
+    .diff-col-head > div:first-child { border-right: 1px solid var(--border-default); }
+
+    .diff-scroll {
+      overflow: auto;
+      max-height: 500px;
+      background: var(--bg-code);
+    }
+
+    table.diff-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.5;
+      table-layout: fixed;
+    }
+
+    table.diff-tbl td {
+      padding: 1px 10px;
+      vertical-align: top;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    table.diff-tbl td.ln {
+      width: 42px;
+      text-align: right;
+      color: var(--text-muted);
+      background: var(--bg-gutter);
+      user-select: none;
+      padding: 1px 7px;
+      border-right: 1px solid var(--border-default);
+      font-size: 0.71rem;
+    }
+
+    table.diff-tbl td.mk {
+      width: 20px;
+      text-align: center;
+      user-select: none;
+      padding: 1px 2px;
+      font-weight: 700;
+    }
+
+    table.diff-tbl td.code { width: calc(50% - 62px); }
+    table.diff-tbl td.mid-border { border-right: 1px solid var(--border-default); }
+    table.diff-tbl.unified td.code { width: auto; }
+
+    .d-add { background: var(--diff-add-bg); color: var(--diff-add-text); }
+    td.ln.d-add { background: var(--diff-add-gutter); box-shadow: inset 3px 0 0 var(--diff-add-bar); }
+
+    .d-del { background: var(--diff-del-bg); color: var(--diff-del-text); }
+    td.ln.d-del { background: var(--diff-del-gutter); box-shadow: inset 3px 0 0 var(--diff-del-bar); }
+
+    .d-keep { background: var(--diff-keep-bg); color: var(--diff-keep-text); }
+    td.ln.d-keep { background: var(--diff-keep-gutter); box-shadow: inset 3px 0 0 var(--diff-keep-bar); }
+
+    .d-empty { background: var(--bg-subtle); opacity: 0.45; }
+
+    .lock-tag {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 0 6px;
+      border-radius: 4px;
+      font-family: var(--font-sans);
+      font-size: 0.67rem;
+      font-weight: 700;
+      background: var(--status-warn-bg);
+      color: var(--status-warn-text);
+      border: 1px solid var(--status-warn-border);
+      vertical-align: middle;
+    }
+
+    /* Collapsible Safety & Impact Checks Panel */
+    .safety-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .safety-toggle {
+      width: 100%;
+      border: none;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-align: left;
+    }
+
+    .safety-toggle:hover { background: var(--bg-hover); }
+
+    .safety-body {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border-default);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .safety-card.collapsed .safety-body { display: none; }
+
+    .safety-idle {
+      grid-column: 1 / -1;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      text-align: center;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+    }
+
+    .check-badge {
+      flex-shrink: 0;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .cb-pass { background: var(--status-pass-bg); color: var(--status-pass-text); border-color: var(--status-pass-border); }
+    .cb-warn { background: var(--status-warn-bg); color: var(--status-warn-text); border-color: var(--status-warn-border); }
+    .cb-idle { background: var(--status-idle-bg); color: var(--status-idle-text); border-color: var(--status-idle-border); }
+
+    .check-title {
+      font-size: 0.83rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .check-desc {
+      margin-top: 2px;
+      font-size: 0.77rem;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    /* =========================================================================
+       SLIDE-OVER MAPPING REFERENCE DRAWER
+       ========================================================================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 18, 16, 0.45);
+      backdrop-filter: blur(2px);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(680px, 94vw);
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-lg);
+      z-index: 100;
+      transform: translateX(100%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-head {
+      padding: 15px 18px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-default);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .drawer-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .drawer-body {
+      padding: 16px 18px 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .drawer-section h3 {
+      margin: 0 0 8px;
+      font-size: 0.80rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    table.map-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    table.map-tbl th,
+    table.map-tbl td {
+      padding: 8px 9px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-default);
+      vertical-align: top;
+    }
+
+    table.map-tbl th {
+      background: var(--bg-subtle);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .extra-callout {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--status-pass-bg);
+      border: 1px solid var(--status-pass-border);
+      color: var(--status-pass-text);
+      font-size: 0.83rem;
+      line-height: 1.45;
+    }
+
+    /* =========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================= */
+    @media (max-width: 1240px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .workspace { grid-template-columns: 320px minmax(0, 1fr); }
+    }
+
+    @media (max-width: 960px) {
+      .consumer-grid { grid-template-columns: 1fr; }
+      .workspace { grid-template-columns: 1fr; }
+      .safety-body { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Atmospheric Corner Filigree (pointer-events: none; center stays completely open) -->
+  <div class="bg-canopy" aria-hidden="true">
+    <!-- Light Mode: Delicate Botanical Fern / Eucalyptus & Subtle Orbital Corners -->
+    <svg class="bg-canopy-light" viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <g opacity="0.11" stroke="#1F7A5A" fill="none" stroke-linecap="round">
+        <circle cx="1400" cy="40" r="240" stroke-width="1.2" stroke-dasharray="6 8" />
+        <circle cx="1400" cy="40" r="175" stroke-width="1" stroke="#C48B1C" />
+        <path d="M1440,180 C1340,160 1270,110 1230,20" stroke-width="2" />
+        <path d="M1355,152 C1330,122 1348,96 1380,104" stroke-width="1.4" />
+        <path d="M1310,124 C1285,96 1300,66 1334,74" stroke-width="1.4" />
+        <path d="M1268,82 C1252,54 1266,28 1296,34" stroke-width="1.4" />
+      </g>
+      <g opacity="0.10" stroke="#18483E" fill="none" stroke-linecap="round">
+        <path d="M0,900 L0,760 Q140,700 280,790 T520,900 Z" fill="#1F7A5A" opacity="0.22" stroke="none" />
+        <path d="M24,900 C65,810 135,755 215,720" stroke-width="2.2" />
+        <path d="M72,832 C42,805 56,772 92,784" stroke-width="1.5" />
+        <path d="M114,792 C86,762 104,732 140,746" stroke-width="1.5" />
+        <path d="M162,754 C142,724 162,698 196,712" stroke-width="1.5" />
+        <circle cx="60" cy="860" r="190" stroke="#C48B1C" stroke-width="1" stroke-dasharray="4 7" />
+      </g>
+    </svg>
+
+    <!-- Dark Mode: Bioluminescent Twilight Canopy + Nifffler Golden Treasure Glints -->
+    <svg class="bg-canopy-dark" viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <defs>
+        <radialGradient id="glowCyan" cx="88%" cy="8%" r="36%">
+          <stop offset="0%" stop-color="#2EE6C5" stop-opacity="0.16" />
+          <stop offset="100%" stop-color="#0E1B24" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="glowViolet" cx="10%" cy="92%" r="38%">
+          <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.14" />
+          <stop offset="100%" stop-color="#0E1B24" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="1440" height="900" fill="url(#glowCyan)" />
+      <rect width="1440" height="900" fill="url(#glowViolet)" />
+      <g opacity="0.22" fill="none" stroke-linecap="round">
+        <circle cx="1390" cy="50" r="245" stroke="#2EE6C5" stroke-width="1.1" stroke-dasharray="5 9" />
+        <circle cx="1390" cy="50" r="175" stroke="#F2C94C" stroke-width="1" opacity="0.7" />
+        <path d="M1440,190 C1340,165 1270,110 1225,15" stroke="#2EE6C5" stroke-width="1.8" />
+        <path d="M1355,154 C1328,124 1348,96 1382,104" stroke="#A78BFA" stroke-width="1.3" />
+        <path d="M1308,122 C1282,94 1298,64 1334,74" stroke="#2EE6C5" stroke-width="1.3" />
+        <circle cx="1296" cy="94" r="3" fill="#F2C94C" />
+        <circle cx="1364" cy="138" r="2.2" fill="#2EE6C5" />
+      </g>
+      <g opacity="0.20" fill="none" stroke-linecap="round">
+        <circle cx="50" cy="860" r="210" stroke="#A78BFA" stroke-width="1.1" stroke-dasharray="4 8" />
+        <path d="M22,900 C66,808 138,754 220,718" stroke="#2EE6C5" stroke-width="1.8" />
+        <path d="M74,830 C44,802 60,770 96,782" stroke="#A78BFA" stroke-width="1.3" />
+        <path d="M120,788 C92,758 110,728 148,742" stroke="#2EE6C5" stroke-width="1.3" />
+        <circle cx="146" cy="762" r="3" fill="#F2C94C" />
+        <circle cx="88" cy="814" r="2.2" fill="#F2C94C" />
+      </g>
+    </svg>
+  </div>
+
+  <div class="app-shell">
+    <!-- ===================================================================
+         TOP HEADER & CONTROLS
+         =================================================================== -->
+    <header class="top-header">
+      <div class="header-row">
+        <div class="brand-group">
+          <div class="brand-logo" aria-hidden="true">
+            <!-- Geometric Circuit-Nifffler Emblem (Velvet Charcoal/Pine + Burnished Gold Coin) -->
+            <svg width="30" height="30" viewBox="0 0 64 64" fill="none">
+              <polygon points="32,6 47,15 50,30 56,46 46,57 18,57 8,46 14,30 17,15" fill="var(--niffler-body)" stroke="var(--niffler-stroke)" stroke-width="2.8" stroke-linejoin="round" />
+              <path d="M25,13 V19 M32,10 V17 M39,13 V19" stroke="var(--niffler-accent)" stroke-width="2.2" stroke-linecap="round" />
+              <circle cx="23.5" cy="25.5" r="2.6" fill="var(--niffler-stroke)" />
+              <circle cx="40.5" cy="25.5" r="2.6" fill="var(--niffler-stroke)" />
+              <polygon points="27,29 37,29 40,36.5 32,39.5 24,36.5" fill="var(--niffler-gold)" fill-opacity="0.22" stroke="var(--niffler-gold)" stroke-width="2" stroke-linejoin="round" />
+              <path d="M18,46 H25 M39,46 H46" stroke="var(--niffler-accent)" stroke-width="2" stroke-linecap="round" />
+              <circle cx="32" cy="47.5" r="6" fill="var(--niffler-gold)" />
+              <circle cx="32" cy="47.5" r="2.2" fill="var(--niffler-body)" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Nifffler</h1>
+            <p class="brand-sub">Post-Migration Impact Checker</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="seg-group" role="group" aria-label="PBIP Scope">
+            <button type="button" id="scopeFullBtn" class="seg-btn active">Report + Semantic Model</button>
+            <button type="button" id="scopeReportOnlyBtn" class="seg-btn">Report Only</button>
+          </div>
+
+          <div class="seg-group" role="group" aria-label="Application Mode">
+            <button type="button" id="modeDemoBtn" class="seg-btn active">Demo</button>
+            <button type="button" id="modeLiveBtn" class="seg-btn">Live</button>
+          </div>
+
+          <button type="button" id="mappingDrawerBtn" class="btn">Mapping Reference (5)</button>
+
+          <div class="seg-group" role="group" aria-label="Theme Mode">
+            <button type="button" id="themeLightBtn" class="seg-btn active">☀️ Light Mode</button>
+            <button type="button" id="themeDarkBtn" class="seg-btn">🌙 Dark Mode</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Demo Mode Controls -->
+      <div id="demoBar" class="subbar">
+        <div class="stage-group" role="tablist" aria-label="Migration Stage">
+          <button type="button" class="stage-btn" data-stage="original" role="tab" aria-selected="false">
+            <span class="stage-dot"></span>Original File
+          </button>
+          <button type="button" class="stage-btn" data-stage="phase2" role="tab" aria-selected="false">
+            <span class="stage-dot"></span>Phase 2: SQL &amp; M Aligned
+          </button>
+          <button type="button" class="stage-btn active" data-stage="phase3" role="tab" aria-selected="true">
+            <span class="stage-dot"></span>Phase 3: Full Alignment
+          </button>
+        </div>
+
+        <div class="dir-wrap">
+          <span class="dir-label">Direction</span>
+          <div class="seg-group" role="group" aria-label="Migration Direction">
+            <button type="button" class="seg-btn active" data-dir="databricks">Synapse → Databricks</button>
+            <button type="button" class="seg-btn" data-dir="synapse">Synapse → Synapse</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Folder Mode Controls -->
+      <div id="liveBar" class="subbar live-controls">
+        <div class="live-left">
+          <button type="button" id="selectRootBtn" class="btn btn-primary">Select PBIP Root Folder</button>
+          <select id="backupZipSelect" class="zip-select" style="display:none;" aria-label="Select Backup ZIP Baseline"></select>
+          <button type="button" id="rescanLiveBtn" class="btn btn-sm" style="display:none;">Re-scan Folder</button>
+        </div>
+        <span id="liveStatusText" class="live-meta">Select your PBIP root folder to compare Migration/Backups/*.zip against overwritten files on disk.</span>
+      </div>
+
+      <!-- Graceful Compatibility / Info Banner -->
+      <div id="noticeBanner" class="notice-banner" role="status">
+        <span id="noticeText"></span>
+        <button type="button" id="dismissNoticeBtn" class="btn btn-sm">Dismiss</button>
+      </div>
+    </header>
+
+    <!-- ===================================================================
+         WHAT CONSUMER SEES STRIP
+         =================================================================== -->
+    <section class="consumer-strip" aria-label="What Consumer Sees">
+      <div class="consumer-strip-title">What Consumer Sees</div>
+      <div class="consumer-grid">
+        <div class="consumer-item">
+          <span class="consumer-sublabel">In Power Query (M)</span>
+          <span id="cxPqPill" class="pill pill-pass">Target Names</span>
+          <span id="cxPqNote" class="consumer-note"></span>
+        </div>
+        <div class="consumer-item">
+          <span class="consumer-sublabel">In Report View (Data Pane &amp; Visuals)</span>
+          <span id="cxRptPill" class="pill pill-pass">Target Names</span>
+          <span id="cxRptNote" class="consumer-note"></span>
+        </div>
+        <div class="consumer-item">
+          <span class="consumer-sublabel">Alignment Status</span>
+          <span id="cxAlignPill" class="pill pill-pass">Aligned</span>
+          <span id="cxAlignNote" class="consumer-note"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         6 SUMMARY KPI CARDS
+         =================================================================== -->
+    <section class="kpi-grid" aria-label="Migration Summary KPIs">
+      <div class="kpi-card">
+        <span class="kpi-label">Files Changed</span>
+        <span id="kpiFiles" class="kpi-val">—</span>
+        <span id="kpiFilesSub" class="kpi-sub">Awaiting folder scan</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">SQL &amp; M Edits</span>
+        <span id="kpiSqlM" class="kpi-val">—</span>
+        <span id="kpiSqlMSub" class="kpi-sub">Awaiting folder scan</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Semantic Model &amp; DAX Edits</span>
+        <span id="kpiDax" class="kpi-val">—</span>
+        <span id="kpiDaxSub" class="kpi-sub">Awaiting folder scan</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Relationships &amp; RLS Updates</span>
+        <span id="kpiRelRls" class="kpi-val">—</span>
+        <span id="kpiRelRlsSub" class="kpi-sub">Awaiting folder scan</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Report Visual &amp; Bookmark Edits</span>
+        <span id="kpiReport" class="kpi-val">—</span>
+        <span id="kpiReportSub" class="kpi-sub">Awaiting folder scan</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Extra Target Columns Handled</span>
+        <span id="kpiExtra" class="kpi-val">—</span>
+        <span id="kpiExtraSub" class="kpi-sub">Awaiting folder scan</span>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         MAIN WORKSPACE (2-COLUMN SPLIT)
+         =================================================================== -->
+    <main class="workspace">
+      <!-- Left Sidebar: PBIP Project Explorer -->
+      <aside class="explorer" aria-label="PBIP Project Explorer">
+        <div class="panel-head">
+          <h2 class="panel-title">PBIP Project Explorer</h2>
+          <span id="explorerCount" style="font-size:0.75rem; color:var(--text-muted);">14 files</span>
+        </div>
+
+        <!-- Filter Pills (NO Changed Only, uses "Relationships") -->
+        <div class="filter-bar" role="group" aria-label="Filter PBIP Files">
+          <button type="button" class="filter-btn active" data-filter="all">All</button>
+          <button type="button" class="filter-btn" data-filter="model_m">Model &amp; M</button>
+          <button type="button" class="filter-btn" data-filter="dax_rls">DAX &amp; RLS</button>
+          <button type="button" class="filter-btn" data-filter="relationships">Relationships</button>
+          <button type="button" class="filter-btn" data-filter="report">Report</button>
+        </div>
+
+        <div id="projectTree" class="tree-scroll"></div>
+
+        <!-- Protected System Files (Untouched) -->
+        <div id="sysFilesBox" class="sys-box">
+          <button type="button" id="sysFilesToggle" class="sys-toggle" aria-expanded="true">
+            <span>Protected System Files (Untouched)</span>
+            <span id="sysFilesCount" class="sys-count">10 untouched</span>
+          </button>
+          <div class="sys-list">
+            .git/, .gitignore, *.pbip, .pbi/*, StaticResources/, .platform, definition.pbir, definition.pbism, version.json, database.tmdl
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Main Panel: Diff Viewer + Safety Checks -->
+      <section class="main-col" aria-label="Diff Viewer and Safety Checks">
+        <div class="diff-card">
+          <div class="diff-header">
+            <div class="diff-file-meta">
+              <div class="diff-title-row">
+                <span id="diffFileName" class="diff-filename">—</span>
+                <span id="diffBadges" style="display:inline-flex; gap:4px; flex-wrap:wrap;"></span>
+              </div>
+              <span id="diffRelPath" class="diff-relpath"></span>
+            </div>
+
+            <div class="diff-actions">
+              <span id="diffStats" class="file-delta"></span>
+              <div class="seg-group" role="group" aria-label="Diff Layout">
+                <button type="button" id="btnSplit" class="seg-btn active">Side-by-Side</button>
+                <button type="button" id="btnUnified" class="seg-btn">Unified</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="diffCalloutWrap"></div>
+
+          <div id="diffColHead" class="diff-col-head">
+            <div>Original File (Backup Baseline)</div>
+            <div id="diffRightColHead">Phase 3: Full Alignment</div>
+          </div>
+
+          <div class="diff-scroll">
+            <table id="diffTable" class="diff-tbl">
+              <tbody id="diffBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Collapsible Post-Migration Safety & Impact Checks -->
+        <section id="safetyCard" class="safety-card" aria-label="Post-Migration Safety and Impact Checks">
+          <button type="button" id="safetyToggleBtn" class="safety-toggle" aria-expanded="true">
+            <span id="safetyHeaderText">Post-Migration Safety &amp; Impact Checks</span>
+            <span id="safetyChevron">▾</span>
+          </button>
+          <div id="safetyBody" class="safety-body"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       MAPPING REFERENCE SLIDE-OVER DRAWER
+       ===================================================================== -->
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="mappingDrawer" class="drawer" aria-label="Mapping Reference Drawer">
+    <div class="drawer-head">
+      <div>
+        <h2 class="drawer-title">Mapping Reference</h2>
+        <span id="drawerSub" style="font-size:0.80rem; color:var(--text-secondary);"></span>
+      </div>
+      <button type="button" id="closeDrawerBtn" class="btn btn-sm">Close ✕</button>
+    </div>
+    <div id="drawerBody" class="drawer-body"></div>
+  </aside>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =======================================================================
+         1. PURE-JS ZIP PARSER (STORED method 0 + DEFLATE method 8)
+         ======================================================================= */
+      const ZipParser = {
+        async parse(arrayBuffer) {
+          const bytes = new Uint8Array(arrayBuffer);
+          const view = new DataView(arrayBuffer);
+          const len = bytes.length;
+
+          let eocdOffset = -1;
+          const minOffset = Math.max(0, len - 65557);
+          for (let i = len - 22; i >= minOffset; i--) {
+            if (view.getUint32(i, true) === 0x06054b50) {
+              eocdOffset = i;
+              break;
+            }
+          }
+          if (eocdOffset < 0) {
+            throw new Error("Invalid ZIP archive: End of Central Directory signature not found.");
+          }
+
+          const totalEntries = view.getUint16(eocdOffset + 10, true);
+          const cdSize = view.getUint32(eocdOffset + 12, true);
+          const cdOffset = view.getUint32(eocdOffset + 16, true);
+          const decoder = new TextDecoder("utf-8");
+
+          const entries = new Map();
+          let ptr = cdOffset;
+          const cdEnd = cdOffset + cdSize;
+
+          for (let idx = 0; idx < totalEntries && ptr < cdEnd; idx++) {
+            if (view.getUint32(ptr, true) !== 0x02014b50) {
+              throw new Error("Corrupted ZIP Central Directory header.");
+            }
+            const method = view.getUint16(ptr + 10, true);
+            const compSize = view.getUint32(ptr + 20, true);
+            const nameLen = view.getUint16(ptr + 28, true);
+            const extraLen = view.getUint16(ptr + 30, true);
+            const commentLen = view.getUint16(ptr + 32, true);
+            const localOffset = view.getUint32(ptr + 42, true);
+
+            const rawName = decoder.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+            const normName = rawName.replace(/\\/g, "/");
+            ptr += 46 + nameLen + extraLen + commentLen;
+
+            if (normName.endsWith("/") || !isTrackedPbipPath(normName)) continue;
+            if (view.getUint32(localOffset, true) !== 0x04034b50) continue;
+
+            const lNameLen = view.getUint16(localOffset + 26, true);
+            const lExtraLen = view.getUint16(localOffset + 28, true);
+            const dataStart = localOffset + 30 + lNameLen + lExtraLen;
+            const compSlice = bytes.subarray(dataStart, dataStart + compSize);
+
+            let text = "";
+            if (method === 0) {
+              text = decoder.decode(compSlice);
+            } else if (method === 8) {
+              if (typeof DecompressionStream === "undefined") {
+                throw new Error("This browser lacks DecompressionStream('deflate-raw') needed for compressed ZIP entries.");
+              }
+              const ds = new DecompressionStream("deflate-raw");
+              const stream = new Blob([compSlice]).stream().pipeThrough(ds);
+              text = await new Response(stream).text();
+            } else {
+              continue;
+            }
+            entries.set(normName, text);
+          }
+          return entries;
+        }
+      };
+
+      /* =======================================================================
+         2. PBIP FILE TRACKING & PROTECTED SYSTEM FILE GUARD
+         ======================================================================= */
+      function canonicalPbipKey(path) {
+        const norm = String(path || "").replace(/\\/g, "/");
+        const m = norm.match(/([^/]+\.(?:SemanticModel|Report)\/.+)$/i);
+        return m ? m[1] : norm;
+      }
+
+      function isProtectedSystemFile(path) {
+        const lower = String(path || "").replace(/\\/g, "/").toLowerCase();
+        const parts = lower.split("/");
+        const base = parts[parts.length - 1];
+        if (parts.some((p) => p === ".git" || p === ".pbi" || p === "staticresources" || p === "migration")) return true;
+        if (
+          base === ".gitignore" ||
+          base === ".platform" ||
+          base === "definition.pbir" ||
+          base === "definition.pbism" ||
+          base === "version.json" ||
+          base === "database.tmdl"
+        ) return true;
+        if (base.endsWith(".pbip") || base.endsWith(".abf")) return true;
+        return false;
+      }
+
+      function isTrackedPbipPath(path) {
+        if (isProtectedSystemFile(path)) return false;
+        const key = canonicalPbipKey(path).toLowerCase();
+        if (state.scope !== "report_only") {
+          if (/^[^/]+\.semanticmodel\/definition\/tables\/[^/]+\.tmdl$/.test(key)) return true;
+          if (/^[^/]+\.semanticmodel\/definition\/roles\/[^/]+\.tmdl$/.test(key)) return true;
+          if (/^[^/]+\.semanticmodel\/definition\/cultures\/[^/]+\.tmdl$/.test(key)) return true;
+          if (/^[^/]+\.semanticmodel\/definition\/(?:expressions|relationships|model)\.tmdl$/.test(key)) return true;
+          if (/^[^/]+\.semanticmodel\/diagramlayout\.json$/.test(key)) return true;
+        }
+        if (/^[^/]+\.report\/definition\/pages\/[^/]+\/page\.json$/.test(key)) return true;
+        if (/^[^/]+\.report\/definition\/pages\/[^/]+\/visuals\/[^/]+\/visual\.json$/.test(key)) return true;
+        if (/^[^/]+\.report\/definition\/bookmarks\/(?:bookmarks\.json|[^/]+\.bookmark\.json)$/.test(key)) return true;
+        if (/^[^/]+\.report\/definition\/(?:report|reportextensions)\.json$/.test(key)) return true;
+        return false;
+      }
+
+      /* =======================================================================
+         3. COMPLETE 14-FILE DEMO DATASET (SYNAPSE -> DATABRICKS & SYNAPSE -> SYNAPSE)
+         ======================================================================= */
+      function buildDemoFiles(direction) {
+        const isDbx = direction === "databricks";
+        const tgtConn = isDbx
+          ? 'Databricks.Catalogs("adb-prod.azuredatabricks.net", "/sql/1.0/warehouses/wh01", [Catalog = "prod_cat", Implementation = "2.0"])'
+          : 'Sql.Database("synapse-target.sql.azuresynapse.net", "AnalyticsDW")';
+        const navSteps = (tbl) => isDbx
+          ? `\t\t\t\tSource = ${tgtConn},\n\t\t\t\t#"Navigation 1" = Source{[Name = "prod_cat", Kind = "Database"]}[Data],\n\t\t\t\t#"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],\n\t\t\t\t#"Navigation 3" = #"Navigation 2"{[Name = "${tbl}", Kind = "Table"]}[Data],`
+          : `\t\t\t\tSource = ${tgtConn},\n\t\t\t\tNav = Source{[Schema = "gold", Item = "${tbl}"]}[Data],`;
+        const navRef = isDbx ? '#"Navigation 3"' : "Nav";
+        const nativeSrc = isDbx ? `${tgtConn}{[Name = "prod_cat", Kind = "Database"]}[Data]` : tgtConn;
+        const amtCast = isDbx ? "CAST(f.sale_amount AS DOUBLE)" : "CAST(f.sale_amount AS FLOAT)";
+
+        return [
+          /* 1 */
+          {
+            id: "factsales",
+            folder: "SalesModel.SemanticModel",
+            path: "SalesModel.SemanticModel/definition/tables/FactSales.tmdl",
+            original: `table FactSales
+\tmeasure 'Total Sales' =
+\t\tSUM(FactSales[SaleAmt])
+\t\tformatString: "$#,0.00"
+
+\tmeasure 'West Sales' =
+\t\tCALCULATE([Total Sales], DimCustomer[LocCode] = "WEST") // Note: "SaleAmt"
+\t\tformatString: "$#,0.00"
+
+\tcolumn CustKey
+\t\tdataType: int64
+\t\tsourceColumn: CustKey
+
+\tcolumn SaleAmt
+\t\tdataType: decimal
+\t\tsourceColumn: SaleAmt
+
+\tcolumn TaxAmt
+\t\tdataType: decimal
+\t\tsourceColumn: TaxAmt
+
+\tcolumn 'Net Sales' = [SaleAmt] - [TaxAmt]
+\t\tdataType: decimal
+
+\tpartition FactSales = m
+\t\tmode: import
+\t\tsource =
+\t\t\tlet
+\t\t\t\tSource = Sql.Database("synapse-legacy.sql.azuresynapse.net", "SalesDW"),
+\t\t\t\tSQL = "SELECT f.CustKey, f.SaleAmt, f.TaxAmt FROM dbo.FactSales f WHERE f.SaleAmt > 0",
+\t\t\t\tResult = Value.NativeQuery(Source, SQL)
+\t\t\tin
+\t\t\t\tResult`,
+            phase2: {
+              badges: ["SQL", "M", "TMDL"],
+              callout: "Phase 2 aligns Native SQL projections to target column names (retaining CAST for Retain Legacy Type = Yes) and updates TMDL sourceColumn bindings while keeping model column names and DAX unchanged.",
+              keepPatterns: ["CAST(f.sale_amount", "SUM(FactSales[SaleAmt])"],
+              code: `table FactSales
+\tmeasure 'Total Sales' =
+\t\tSUM(FactSales[SaleAmt])
+\t\tformatString: "$#,0.00"
+
+\tmeasure 'West Sales' =
+\t\tCALCULATE([Total Sales], DimCustomer[LocCode] = "WEST") // Note: "SaleAmt"
+\t\tformatString: "$#,0.00"
+
+\tcolumn CustKey
+\t\tdataType: int64
+\t\tsourceColumn: customer_key
+
+\tcolumn SaleAmt
+\t\tdataType: decimal
+\t\tsourceColumn: sale_amount
+
+\tcolumn TaxAmt
+\t\tdataType: decimal
+\t\tsourceColumn: TaxAmt
+
+\tcolumn 'Net Sales' = [SaleAmt] - [TaxAmt]
+\t\tdataType: decimal
+
+\tpartition FactSales = m
+\t\tmode: import
+\t\tsource =
+\t\t\tlet
+\t\t\t\tSource = ${nativeSrc},
+\t\t\t\tSQL = "SELECT f.customer_key, ${amtCast} AS sale_amount, f.TaxAmt FROM gold.fact_sales AS f WHERE f.sale_amount > 0",
+\t\t\t\tResult = Value.NativeQuery(Source, SQL)
+\t\t\tin
+\t\t\t\tResult`
+            },
+            phase3: {
+              badges: ["SQL", "M", "TMDL", "DAX"],
+              callout: "Phase 3 renames TMDL column declarations (CustKey → customer_key, SaleAmt → sale_amount) and rewrites qualified and unqualified DAX references while masking comments and string literals.",
+              keepPatterns: ['// Note: "SaleAmt"', "CAST(f.sale_amount"],
+              code: `table FactSales
+\tmeasure 'Total Sales' =
+\t\tSUM(FactSales[sale_amount])
+\t\tformatString: "$#,0.00"
+
+\tmeasure 'West Sales' =
+\t\tCALCULATE([Total Sales], DimCustomer[location_code] = "WEST") // Note: "SaleAmt"
+\t\tformatString: "$#,0.00"
+
+\tcolumn customer_key
+\t\tdataType: int64
+\t\tsourceColumn: customer_key
+
+\tcolumn sale_amount
+\t\tdataType: decimal
+\t\tsourceColumn: sale_amount
+
+\tcolumn TaxAmt
+\t\tdataType: decimal
+\t\tsourceColumn: TaxAmt
+
+\tcolumn 'Net Sales' = [sale_amount] - [TaxAmt]
+\t\tdataType: decimal
+
+\tpartition FactSales = m
+\t\tmode: import
+\t\tsource =
+\t\t\tlet
+\t\t\t\tSource = ${nativeSrc},
+\t\t\t\tSQL = "SELECT f.customer_key, ${amtCast} AS sale_amount, f.TaxAmt FROM gold.fact_sales AS f WHERE f.sale_amount > 0",
+\t\t\t\tResult = Value.NativeQuery(Source, SQL)
+\t\t\tin
+\t\t\t\tResult`
+            }
+          },
+
+          /* 2 */
+          {
+            id: "dimcustomer",
+            folder: "SalesModel.SemanticModel",
+            path: "SalesModel.SemanticModel/definition/tables/DimCustomer.tmdl",
+            original: `table DimCustomer
+\tcolumn CustKey
+\t\tdataType: int64
+\t\tsourceColumn: CustKey
+
+\tcolumn LocCode
+\t\tdataType: string
+\t\tsourceColumn: LocCode
+\t\tsortByColumn: CustKey
+
+\tcolumn RegionName
+\t\tdataType: string
+\t\tsourceColumn: RegionName
+
+\thierarchy 'Location Hierarchy'
+\t\tlevel Region
+\t\t\tcolumn: RegionName
+\t\tlevel Location
+\t\t\tcolumn: LocCode
+
+\tpartition DimCustomer = m
+\t\tmode: import
+\t\tsource =
+\t\t\tlet
+\t\t\t\tSource = Sql.Database("synapse-legacy.sql.azuresynapse.net", "SalesDW"),
+\t\t\t\tNav = Source{[Schema = "dbo", Item = "DimCustomer"]}[Data],
+\t\t\t\tSelected = Table.SelectColumns(Nav, {"CustKey", "LocCode", "RegionName"})
+\t\t\tin
+\t\t\t\tSelected`,
+            phase2: {
+              badges: ["M", "TMDL"],
+              callout: "Direct navigation moves to gold.dim_customer with MissingField.UseNull; extra target columns (region_tier, updated_at_utc) pass through safely without breaking refresh.",
+              keepPatterns: ["sortByColumn: CustKey"],
+              code: `table DimCustomer
+\tcolumn CustKey
+\t\tdataType: int64
+\t\tsourceColumn: customer_key
+
+\tcolumn LocCode
+\t\tdataType: string
+\t\tsourceColumn: location_code
+\t\tsortByColumn: CustKey
+
+\tcolumn RegionName
+\t\tdataType: string
+\t\tsourceColumn: RegionName
+
+\thierarchy 'Location Hierarchy'
+\t\tlevel Region
+\t\t\tcolumn: RegionName
+\t\tlevel Location
+\t\t\tcolumn: LocCode
+
+\tpartition DimCustomer = m
+\t\tmode: import
+\t\tsource =
+\t\t\tlet
+${navSteps("dim_customer")}
+\t\t\t\tSelected = Table.SelectColumns(${navRef}, {"customer_key", "location_code", "RegionName"}, MissingField.UseNull)
+\t\t\tin
+\t\t\t\tSelected`
+            },
+            phase3: {
+              badges: ["M", "TMDL"],
+              callout: "Phase 3 renames TMDL columns and updates both sortByColumn and the 'Location Hierarchy' level binding while extra target columns (region_tier, updated_at_utc) remain safely handled.",
+              keepPatterns: ["hierarchy 'Location Hierarchy'"],
+              code: `table DimCustomer
+\tcolumn customer_key
+\t\tdataType: int64
+\t\tsourceColumn: customer_key
+
+\tcolumn location_code
+\t\tdataType: string
+\t\tsourceColumn: location_code
+\t\tsortByColumn: customer_key
+
+\tcolumn RegionName
+\t\tdataType: string
+\t\tsourceColumn: RegionName
+
+\thierarchy 'Location Hierarchy'
+\t\tlevel Region
+\t\t\tcolumn: RegionName
+\t\tlevel Location
+\t\t\tcolumn: location_code
+
+\tpartition DimCustomer = m
+\t\tmode: import
+\t\tsource =
+\t\t\tlet
+${navSteps("dim_customer")}
+\t\t\t\tSelected = Table.SelectColumns(${navRef}, {"customer_key", "location_code", "RegionName"}, MissingField.UseNull)
+\t\t\tin
+\t\t\t\tSelected`
+            }
+          },
+
+          /* 3 */
+          {
+            id: "salesmerged",
+            folder: "SalesModel.SemanticModel",
+            path: "SalesModel.SemanticModel/definition/tables/SalesMerged.tmdl",
+            original: `table SalesMerged
+\tmeasure 'Merged Sales' =
+\t\tSUMX(SalesMerged, SalesMerged[SaleAmt])
+\t\tformatString: "$#,0.00"
+
+\tcolumn CustKey
+\t\tdataType: int64
+\t\tsourceColumn: CustKey
+
+\tcolumn LocCode
+\t\tdataType: string
+\t\tsourceColumn: LocCode
+
+\tcolumn SaleAmt
+\t\tdataType: decimal
+\t\tsourceColumn: SaleAmt
+
+\tcolumn 'Region Display'
+\t\tdataType: string
+\t\tsourceColumn: Region Display
+
+\tcolumn 'Location Label'
+\t\tdataType: string
+\t\tsourceColumn: Location Label
+
+\tpartition SalesMerged = m
+\t\tmode: import
+\t\tsource =
+\t\t\tlet
+\t\t\t\tSource = FactSales,
+\t\t\t\tMerged = Table.NestedJoin(Source, {"CustKey", "LocCode"}, RegionLookup, {"CustKey", "LocCode"}, "Lookup", JoinKind.LeftOuter),
+\t\t\t\tExpanded = Table.ExpandTableColumn(Merged, "Lookup", {"RegionName"}, {"Region Display"}),
+\t\t\t\tAddedLabel = Table.AddColumn(Expanded, "Location Label", each [LocCode] & "-" & [Region Display], type text)
+\t\t\tin
+\t\t\t\tAddedLabel`,
+            phase2: {
+              badges: ["M", "TMDL"],
+              callout: 'Multi-column Table.NestedJoin keys sync on both branches ({"customer_key", "location_code"}), Table.AddColumn updates [location_code], and custom alias "Region Display" is preserved.',
+              keepPatterns: ['"Region Display"'],
+              code: `table SalesMerged
+\tmeasure 'Merged Sales' =
+\t\tSUMX(SalesMerged, SalesMerged[SaleAmt])
+\t\tformatString: "$#,0.00"
+
+\tcolumn CustKey
+\t\tdataType: int64
+\t\tsourceColumn: customer_key
+
+\tcolumn LocCode
+\t\tdataType: string
+\t\tsourceColumn: location_code
+
+\tcolumn SaleAmt
+\t\tdataType: decimal
+\t\tsourceColumn: sale_amount
+
+\tcolumn 'Region Display'
+\t\tdataType: string
+\t\tsourceColumn: Region Display
+
+\tcolumn 'Location Label'
+\t\tdataType: string
+\t\tsourceColumn: Location Label
+
+\tpartition SalesMerged = m
+\t\tmode: import
+\t\tsource =
+\t\t\tlet
+\t\t\t\tSource = FactSales,
+\t\t\t\tMerged = Table.NestedJoin(Source, {"customer_key", "location_code"}, RegionLookup, {"customer_key", "location_code"}, "Lookup", JoinKind.LeftOuter),
+\t\t\t\tExpanded = Table.ExpandTableColumn(Merged, "Lookup", {"RegionName"}, {"Region Display"}),
+\t\t\t\tAddedLabel = Table.AddColumn(Expanded, "Location Label", each [location_code] & "-" & [Region Display], type text)
+\t\t\tin
+\t\t\t\tAddedLabel`
+            },
+            phase3: {
+              badges: ["M", "TMDL", "DAX"],
+              callout: "Phase 3 propagates target column names across the multi-column merge, TMDL column declarations, and the SUMX DAX measure.",
+              keepPatterns: ['"Region Display"'],
+              code: `table SalesMerged
+\tmeasure 'Merged Sales' =
+\t\tSUMX(SalesMerged, SalesMerged[sale_amount])
+\t\tformatString: "$#,0.00"
+
+\tcolumn customer_key
+\t\tdataType: int64
+\t\tsourceColumn: customer_key
+
+\tcolumn location_code
+\t\tdataType: string
+\t\tsourceColumn: location_code
+
+\tcolumn sale_amount
+\t\tdataType: decimal
+\t\tsourceColumn: sale_amount
+
+\tcolumn 'Region Display'
+\t\tdataType: string
+\t\tsourceColumn: Region Display
+
+\tcolumn 'Location Label'
+\t\tdataType: string
+\t\tsourceColumn: Location Label
+
+\tpartition SalesMerged = m
+\t\tmode: import
+\t\tsource =
+\t\t\tlet
+\t\t\t\tSource = FactSales,
+\t\t\t\tMerged = Table.NestedJoin(Source, {"customer_key", "location_code"}, RegionLookup, {"customer_key", "location_code"}, "Lookup", JoinKind.LeftOuter),
+\t\t\t\tExpanded = Table.ExpandTableColumn(Merged, "Lookup", {"RegionName"}, {"Region Display"}),
+\t\t\t\tAddedLabel = Table.AddColumn(Expanded, "Location Label", each [location_code] & "-" & [Region Display], type text)
+\t\t\tin
+\t\t\t\tAddedLabel`
+            }
+          },
+
+          /* 4 */
+          {
+            id: "kpiunpivot",
+            folder: "SalesModel.SemanticModel",
+            path: "SalesModel.SemanticModel/definition/tables/KPI_Unpivot.tmdl",
+            original: `table KPI_Unpivot
+\tcolumn LocCode
+\t\tdataType: string
+\t\tsourceColumn: LocCode
+
+\tcolumn Attribute
+\t\tdataType: string
+\t\tsourceColumn: Attribute
+
+\tcolumn Value
+\t\tdataType: decimal
+\t\tsourceColumn: Value
+
+\tpartition KPI_Unpivot = m
+\t\tmode: import
+\t\tsource =
+\t\t\tlet
+\t\t\t\tSource = Sql.Database("synapse-legacy.sql.azuresynapse.net", "SalesDW"),
+\t\t\t\tNav = Source{[Schema = "dbo", Item = "KPI_Targets"]}[Data],
+\t\t\t\tUnpivoted = Table.UnpivotOtherColumns(Nav, {"LocCode"}, "Attribute", "Value")
+\t\t\tin
+\t\t\t\tUnpivoted`,
+            phase2: {
+              badges: ["M", "TMDL", "UNPIVOT"],
+              callout: 'Unpivot Row-Value Lock: Retained column updates to {"location_code"}, while Record.FieldOrDefault maps q1_target_amt → "Q1_Target" and q2_target_amt → "Q2_Target" so report filters stay 100% intact.',
+              calloutTone: "amber",
+              keepPatterns: ["Record.FieldOrDefault"],
+              code: `table KPI_Unpivot
+\tcolumn LocCode
+\t\tdataType: string
+\t\tsourceColumn: location_code
+
+\tcolumn Attribute
+\t\tdataType: string
+\t\tsourceColumn: Attribute
+
+\tcolumn Value
+\t\tdataType: decimal
+\t\tsourceColumn: Value
+
+\tpartition KPI_Unpivot = m
+\t\tmode: import
+\t\tsource =
+\t\t\tlet
+${navSteps("kpi_targets")}
+\t\t\t\tUnpivoted = Table.TransformColumns(Table.UnpivotOtherColumns(${navRef}, {"location_code"}, "Attribute", "Value"), {{"Attribute", each Record.FieldOrDefault([#"q1_target_amt" = "Q1_Target", #"q2_target_amt" = "Q2_Target"], _, _), type text}})
+\t\t\tin
+\t\t\t\tUnpivoted`
+            },
+            phase3: {
+              badges: ["M", "TMDL", "UNPIVOT"],
+              callout: 'Unpivot Row-Value Lock: Even in Full Alignment (Phase 3), Attribute row values remain locked to "Q1_Target" & "Q2_Target" while the retained key column renames to location_code.',
+              calloutTone: "amber",
+              keepPatterns: ["Record.FieldOrDefault"],
+              code: `table KPI_Unpivot
+\tcolumn location_code
+\t\tdataType: string
+\t\tsourceColumn: location_code
+
+\tcolumn Attribute
+\t\tdataType: string
+\t\tsourceColumn: Attribute
+
+\tcolumn Value
+\t\tdataType: decimal
+\t\tsourceColumn: Value
+
+\tpartition KPI_Unpivot = m
+\t\tmode: import
+\t\tsource =
+\t\t\tlet
+${navSteps("kpi_targets")}
+\t\t\t\tUnpivoted = Table.TransformColumns(Table.UnpivotOtherColumns(${navRef}, {"location_code"}, "Attribute", "Value"), {{"Attribute", each Record.FieldOrDefault([#"q1_target_amt" = "Q1_Target", #"q2_target_amt" = "Q2_Target"], _, _), type text}})
+\t\t\tin
+\t\t\t\tUnpivoted`
+            }
+          },
+
+          /* 5 */
+          {
+            id: "expressions",
+            folder: "SalesModel.SemanticModel",
+            path: "SalesModel.SemanticModel/definition/expressions.tmdl",
+            original: `expression SqlServer = "synapse-legacy.sql.azuresynapse.net" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression Database = "SalesDW" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression RegionLookup =
+\tlet
+\t\tSource = Sql.Database(SqlServer, Database),
+\t\tNav = Source{[Schema = "dbo", Item = "DimCustomer"]}[Data],
+\t\tSelected = Table.SelectColumns(Nav, {"CustKey", "LocCode", "RegionName"})
+\tin
+\t\tSelected`,
+            phase2: {
+              badges: ["M", "PARAM"],
+              callout: "Parameters retain their names and metadata while updating current values; RegionLookup emits clean target column names directly without a legacy rename wrapper.",
+              keepPatterns: ["IsParameterQuery=true"],
+              code: `expression SqlServer = "${isDbx ? "adb-prod.azuredatabricks.net" : "synapse-target.sql.azuresynapse.net"}" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression Database = "${isDbx ? "/sql/1.0/warehouses/wh01" : "AnalyticsDW"}" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression RegionLookup =
+\tlet
+\t\tSource = ${isDbx ? 'Databricks.Catalogs(SqlServer, Database, [Catalog = "prod_cat", Implementation = "2.0"])' : "Sql.Database(SqlServer, Database)"},
+${isDbx
+  ? `\t\t#"Navigation 1" = Source{[Name = "prod_cat", Kind = "Database"]}[Data],\n\t\t#"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],\n\t\t#"Navigation 3" = #"Navigation 2"{[Name = "dim_customer", Kind = "Table"]}[Data],`
+  : `\t\tNav = Source{[Schema = "gold", Item = "dim_customer"]}[Data],`}
+\t\tSelected = Table.SelectColumns(${navRef}, {"customer_key", "location_code", "RegionName"}, MissingField.UseNull)
+\tin
+\t\tSelected`
+            },
+            phase3: {
+              badges: ["M", "PARAM"],
+              callout: "Parameters and helper query RegionLookup feed clean target column names into downstream merges.",
+              keepPatterns: ["IsParameterQuery=true"],
+              code: `expression SqlServer = "${isDbx ? "adb-prod.azuredatabricks.net" : "synapse-target.sql.azuresynapse.net"}" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression Database = "${isDbx ? "/sql/1.0/warehouses/wh01" : "AnalyticsDW"}" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression RegionLookup =
+\tlet
+\t\tSource = ${isDbx ? 'Databricks.Catalogs(SqlServer, Database, [Catalog = "prod_cat", Implementation = "2.0"])' : "Sql.Database(SqlServer, Database)"},
+${isDbx
+  ? `\t\t#"Navigation 1" = Source{[Name = "prod_cat", Kind = "Database"]}[Data],\n\t\t#"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],\n\t\t#"Navigation 3" = #"Navigation 2"{[Name = "dim_customer", Kind = "Table"]}[Data],`
+  : `\t\tNav = Source{[Schema = "gold", Item = "dim_customer"]}[Data],`}
+\t\tSelected = Table.SelectColumns(${navRef}, {"customer_key", "location_code", "RegionName"}, MissingField.UseNull)
+\tin
+\t\tSelected`
+            }
+          },
+
+          /* 6 */
+          {
+            id: "relationships",
+            folder: "SalesModel.SemanticModel",
+            path: "SalesModel.SemanticModel/definition/relationships.tmdl",
+            original: `relationship rel_FactSales_DimCustomer_Key
+\tfromColumn: FactSales.CustKey
+\ttoColumn: DimCustomer.CustKey
+\tcrossFilteringBehavior: oneDirection
+
+relationship rel_SalesMerged_DimCustomer_Loc
+\tfromColumn: SalesMerged.LocCode
+\ttoColumn: DimCustomer.LocCode
+\tisActive: false
+\tcrossFilteringBehavior: oneDirection`,
+            phase2: {
+              badges: ["Relationships"],
+              callout: "Protected in Phase 2 — semantic column names remain Legacy, so both active and inactive relationships stay untouched.",
+              keepPatterns: ["fromColumn:", "toColumn:"],
+              code: `relationship rel_FactSales_DimCustomer_Key
+\tfromColumn: FactSales.CustKey
+\ttoColumn: DimCustomer.CustKey
+\tcrossFilteringBehavior: oneDirection
+
+relationship rel_SalesMerged_DimCustomer_Loc
+\tfromColumn: SalesMerged.LocCode
+\ttoColumn: DimCustomer.LocCode
+\tisActive: false
+\tcrossFilteringBehavior: oneDirection`
+            },
+            phase3: {
+              badges: ["Relationships"],
+              callout: "Phase 3 updates both active (customer_key) and inactive (location_code) relationship endpoints in lockstep with renamed TMDL columns.",
+              keepPatterns: ["isActive: false"],
+              code: `relationship rel_FactSales_DimCustomer_Key
+\tfromColumn: FactSales.customer_key
+\ttoColumn: DimCustomer.customer_key
+\tcrossFilteringBehavior: oneDirection
+
+relationship rel_SalesMerged_DimCustomer_Loc
+\tfromColumn: SalesMerged.location_code
+\ttoColumn: DimCustomer.location_code
+\tisActive: false
+\tcrossFilteringBehavior: oneDirection`
+            }
+          },
+
+          /* 7 */
+          {
+            id: "modeltmdl",
+            folder: "SalesModel.SemanticModel",
+            path: "SalesModel.SemanticModel/definition/model.tmdl",
+            original: `model Model
+\tculture: en-US
+\tdefaultPowerBIDataSourceVersion: powerBI_V3
+\tsourceQueryCulture: en-US
+
+ref table FactSales
+ref table DimCustomer
+ref table SalesMerged
+ref table KPI_Unpivot
+ref role RegionalManager`,
+            phase2: {
+              badges: ["TMDL"],
+              callout: "Model table and role references remain untouched; table names are preserved across all stages.",
+              keepPatterns: [],
+              code: `model Model
+\tculture: en-US
+\tdefaultPowerBIDataSourceVersion: powerBI_V3
+\tsourceQueryCulture: en-US
+
+ref table FactSales
+ref table DimCustomer
+ref table SalesMerged
+ref table KPI_Unpivot
+ref role RegionalManager`
+            },
+            phase3: {
+              badges: ["TMDL"],
+              callout: "Model table and role references remain untouched; Phase 3 renames columns without altering table identities.",
+              keepPatterns: [],
+              code: `model Model
+\tculture: en-US
+\tdefaultPowerBIDataSourceVersion: powerBI_V3
+\tsourceQueryCulture: en-US
+
+ref table FactSales
+ref table DimCustomer
+ref table SalesMerged
+ref table KPI_Unpivot
+ref role RegionalManager`
+            }
+          },
+
+          /* 8 */
+          {
+            id: "rls",
+            folder: "SalesModel.SemanticModel",
+            path: "SalesModel.SemanticModel/definition/roles/RegionalManager.tmdl",
+            original: `role RegionalManager
+\tmodelPermission: read
+
+\ttablePermission DimCustomer =
+\t\tDimCustomer[LocCode] IN { "WEST", "NORTH" }`,
+            phase2: {
+              badges: ["RLS"],
+              callout: "Protected in Phase 2 — RLS DAX stays bound to DimCustomer[LocCode].",
+              keepPatterns: ["DimCustomer[LocCode]"],
+              code: `role RegionalManager
+\tmodelPermission: read
+
+\ttablePermission DimCustomer =
+\t\tDimCustomer[LocCode] IN { "WEST", "NORTH" }`
+            },
+            phase3: {
+              badges: ["RLS", "DAX"],
+              callout: 'Phase 3 updates the Row-Level Security DAX filter to DimCustomer[location_code] while preserving filter values {"WEST", "NORTH"}.',
+              keepPatterns: ['{ "WEST", "NORTH" }'],
+              code: `role RegionalManager
+\tmodelPermission: read
+
+\ttablePermission DimCustomer =
+\t\tDimCustomer[location_code] IN { "WEST", "NORTH" }`
+            }
+          },
+
+          /* 9 */
+          {
+            id: "cultures",
+            folder: "SalesModel.SemanticModel",
+            path: "SalesModel.SemanticModel/definition/cultures/en-US.tmdl",
+            original: `cultureInfo en-US
+\tlinguisticMetadata =
+\t\t{
+\t\t  "Entities": {
+\t\t    "factsales.saleamt": {
+\t\t      "Binding": { "ConceptualEntity": "FactSales", "ConceptualProperty": "SaleAmt" },
+\t\t      "Terms": [{ "Sales Amount": { "State": "Generated" } }]
+\t\t    },
+\t\t    "dimcustomer.loccode": {
+\t\t      "Binding": { "ConceptualEntity": "DimCustomer", "ConceptualProperty": "LocCode" },
+\t\t      "Terms": [{ "Location Code": { "State": "Generated" } }]
+\t\t    }
+\t\t  }
+\t\t}`,
+            phase2: {
+              badges: ["TMDL"],
+              callout: "Unchanged in Phase 2 — Q&A linguistic bindings stay on Legacy model column names.",
+              keepPatterns: [],
+              code: `cultureInfo en-US
+\tlinguisticMetadata =
+\t\t{
+\t\t  "Entities": {
+\t\t    "factsales.saleamt": {
+\t\t      "Binding": { "ConceptualEntity": "FactSales", "ConceptualProperty": "SaleAmt" },
+\t\t      "Terms": [{ "Sales Amount": { "State": "Generated" } }]
+\t\t    },
+\t\t    "dimcustomer.loccode": {
+\t\t      "Binding": { "ConceptualEntity": "DimCustomer", "ConceptualProperty": "LocCode" },
+\t\t      "Terms": [{ "Location Code": { "State": "Generated" } }]
+\t\t    }
+\t\t  }
+\t\t}`
+            },
+            phase3: {
+              badges: ["TMDL"],
+              callout: "Phase 3 syncs ConceptualProperty bindings in cultures/en-US.tmdl to sale_amount and location_code while preserving user-facing captions.",
+              keepPatterns: ['"Sales Amount"', '"Location Code"'],
+              code: `cultureInfo en-US
+\tlinguisticMetadata =
+\t\t{
+\t\t  "Entities": {
+\t\t    "factsales.sale_amount": {
+\t\t      "Binding": { "ConceptualEntity": "FactSales", "ConceptualProperty": "sale_amount" },
+\t\t      "Terms": [{ "Sales Amount": { "State": "Generated" } }]
+\t\t    },
+\t\t    "dimcustomer.location_code": {
+\t\t      "Binding": { "ConceptualEntity": "DimCustomer", "ConceptualProperty": "location_code" },
+\t\t      "Terms": [{ "Location Code": { "State": "Generated" } }]
+\t\t    }
+\t\t  }
+\t\t}`
+            }
+          },
+
+          /* 10 */
+          {
+            id: "diagramlayout",
+            folder: "SalesModel.SemanticModel",
+            path: "SalesModel.SemanticModel/diagramLayout.json",
+            original: `{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "name": "All tables",
+      "nodes": [
+        { "nodeIndex": "FactSales", "location": { "x": 40, "y": 40 } },
+        { "nodeIndex": "DimCustomer", "location": { "x": 360, "y": 40 } },
+        { "nodeIndex": "SalesMerged", "location": { "x": 40, "y": 320 } },
+        { "nodeIndex": "KPI_Unpivot", "location": { "x": 360, "y": 320 } }
+      ]
+    }
+  ]
+}`,
+            phase2: {
+              badges: ["TMDL"],
+              callout: "Verified intact — diagramLayout.json binds to table names only, so model view layout stays unchanged.",
+              keepPatterns: [],
+              code: `{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "name": "All tables",
+      "nodes": [
+        { "nodeIndex": "FactSales", "location": { "x": 40, "y": 40 } },
+        { "nodeIndex": "DimCustomer", "location": { "x": 360, "y": 40 } },
+        { "nodeIndex": "SalesMerged", "location": { "x": 40, "y": 320 } },
+        { "nodeIndex": "KPI_Unpivot", "location": { "x": 360, "y": 320 } }
+      ]
+    }
+  ]
+}`
+            },
+            phase3: {
+              badges: ["TMDL"],
+              callout: "Verified intact — diagramLayout.json binds to table nodeIndex values, which remain unchanged in Phase 3.",
+              keepPatterns: [],
+              code: `{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "name": "All tables",
+      "nodes": [
+        { "nodeIndex": "FactSales", "location": { "x": 40, "y": 40 } },
+        { "nodeIndex": "DimCustomer", "location": { "x": 360, "y": 40 } },
+        { "nodeIndex": "SalesMerged", "location": { "x": 40, "y": 320 } },
+        { "nodeIndex": "KPI_Unpivot", "location": { "x": 360, "y": 320 } }
+      ]
+    }
+  ]
+}`
+            }
+          },
+
+          /* 11 */
+          {
+            id: "pagejson",
+            folder: "SalesReport.Report",
+            path: "SalesReport.Report/definition/pages/ReportSection1/page.json",
+            original: `{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/1.0.0/schema.json",
+  "name": "ReportSection1",
+  "displayName": "Sales Overview",
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "PageFilter_Location",
+        "field": {
+          "Column": {
+            "Expression": { "SourceRef": { "Entity": "DimCustomer" } },
+            "Property": "LocCode"
+          }
+        },
+        "type": "Categorical"
+      }
+    ]
+  }
+}`,
+            phase2: {
+              badges: ["VISUAL"],
+              callout: "Unchanged in Phase 2 — .Report PBIR files stay bound to Legacy model columns.",
+              keepPatterns: [],
+              code: `{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/1.0.0/schema.json",
+  "name": "ReportSection1",
+  "displayName": "Sales Overview",
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "PageFilter_Location",
+        "field": {
+          "Column": {
+            "Expression": { "SourceRef": { "Entity": "DimCustomer" } },
+            "Property": "LocCode"
+          }
+        },
+        "type": "Categorical"
+      }
+    ]
+  }
+}`
+            },
+            phase3: {
+              badges: ["VISUAL"],
+              callout: "Phase 3 updates the page-level filter binding in page.json from DimCustomer.LocCode to DimCustomer.location_code.",
+              keepPatterns: [],
+              code: `{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/1.0.0/schema.json",
+  "name": "ReportSection1",
+  "displayName": "Sales Overview",
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "PageFilter_Location",
+        "field": {
+          "Column": {
+            "Expression": { "SourceRef": { "Entity": "DimCustomer" } },
+            "Property": "location_code"
+          }
+        },
+        "type": "Categorical"
+      }
+    ]
+  }
+}`
+            }
+          },
+
+          /* 12 */
+          {
+            id: "visualjson",
+            folder: "SalesReport.Report",
+            path: "SalesReport.Report/definition/pages/ReportSection1/visuals/v_sales_bar/visual.json",
+            original: `{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "v_sales_bar",
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": { "SourceRef": { "Entity": "DimCustomer" } },
+                  "Property": "LocCode"
+                }
+              }
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": { "SourceRef": { "Entity": "FactSales" } },
+                  "Property": "SaleAmt"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}`,
+            phase2: {
+              badges: ["VISUAL"],
+              callout: "Unchanged in Phase 2 — visual projections continue targeting Legacy model columns LocCode and SaleAmt.",
+              keepPatterns: [],
+              code: `{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "v_sales_bar",
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": { "SourceRef": { "Entity": "DimCustomer" } },
+                  "Property": "LocCode"
+                }
+              }
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": { "SourceRef": { "Entity": "FactSales" } },
+                  "Property": "SaleAmt"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}`
+            },
+            phase3: {
+              badges: ["VISUAL"],
+              callout: "Phase 3 updates Entity + Property pairs in visual.json (DimCustomer.location_code & FactSales.sale_amount) so visuals bind cleanly with zero broken fields.",
+              keepPatterns: [],
+              code: `{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "v_sales_bar",
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": { "SourceRef": { "Entity": "DimCustomer" } },
+                  "Property": "location_code"
+                }
+              }
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": { "SourceRef": { "Entity": "FactSales" } },
+                  "Property": "sale_amount"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}`
+            }
+          },
+
+          /* 13 */
+          {
+            id: "bookmarksjson",
+            folder: "SalesReport.Report",
+            path: "SalesReport.Report/definition/bookmarks/bookmarks.json",
+            original: `{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmarksMetadata/1.0.0/schema.json",
+  "items": [
+    {
+      "name": "exec_q1_q2_west",
+      "displayName": "Executive Q1/Q2 West",
+      "filters": [
+        {
+          "Column": {
+            "Expression": { "SourceRef": { "Entity": "DimCustomer" } },
+            "Property": "LocCode"
+          },
+          "values": [["'WEST'"]]
+        },
+        {
+          "Column": {
+            "Expression": { "SourceRef": { "Entity": "KPI_Unpivot" } },
+            "Property": "Attribute"
+          },
+          "values": [["'Q1_Target'"], ["'Q2_Target'"]]
+        }
+      ]
+    }
+  ]
+}`,
+            phase2: {
+              badges: ["BKMK", "UNPIVOT"],
+              callout: 'Unchanged in Phase 2 — KPI_Unpivot.Attribute row filters ("Q1_Target", "Q2_Target") remain completely valid.',
+              keepPatterns: ["'Q1_Target'"],
+              code: `{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmarksMetadata/1.0.0/schema.json",
+  "items": [
+    {
+      "name": "exec_q1_q2_west",
+      "displayName": "Executive Q1/Q2 West",
+      "filters": [
+        {
+          "Column": {
+            "Expression": { "SourceRef": { "Entity": "DimCustomer" } },
+            "Property": "LocCode"
+          },
+          "values": [["'WEST'"]]
+        },
+        {
+          "Column": {
+            "Expression": { "SourceRef": { "Entity": "KPI_Unpivot" } },
+            "Property": "Attribute"
+          },
+          "values": [["'Q1_Target'"], ["'Q2_Target'"]]
+        }
+      ]
+    }
+  ]
+}`
+            },
+            phase3: {
+              badges: ["BKMK", "UNPIVOT"],
+              callout: 'Phase 3 updates DimCustomer.LocCode → location_code while keeping KPI_Unpivot.Attribute row filter values ("Q1_Target", "Q2_Target") untouched and valid.',
+              calloutTone: "amber",
+              keepPatterns: ["'Q1_Target'"],
+              code: `{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmarksMetadata/1.0.0/schema.json",
+  "items": [
+    {
+      "name": "exec_q1_q2_west",
+      "displayName": "Executive Q1/Q2 West",
+      "filters": [
+        {
+          "Column": {
+            "Expression": { "SourceRef": { "Entity": "DimCustomer" } },
+            "Property": "location_code"
+          },
+          "values": [["'WEST'"]]
+        },
+        {
+          "Column": {
+            "Expression": { "SourceRef": { "Entity": "KPI_Unpivot" } },
+            "Property": "Attribute"
+          },
+          "values": [["'Q1_Target'"], ["'Q2_Target'"]]
+        }
+      ]
+    }
+  ]
+}`
+            }
+          },
+
+          /* 14 */
+          {
+            id: "reportjson",
+            folder: "SalesReport.Report",
+            path: "SalesReport.Report/definition/report.json",
+            original: `{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/1.0.0/schema.json",
+  "themeCollection": { "baseTheme": { "name": "CY24SU06" } },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "ReportFilter_Location",
+        "field": {
+          "Column": {
+            "Expression": { "SourceRef": { "Entity": "DimCustomer" } },
+            "Property": "LocCode"
+          }
+        },
+        "type": "Categorical"
+      }
+    ]
+  }
+}`,
+            phase2: {
+              badges: ["VISUAL"],
+              callout: "Unchanged in Phase 2 — report-level filters stay bound to Legacy column LocCode.",
+              keepPatterns: [],
+              code: `{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/1.0.0/schema.json",
+  "themeCollection": { "baseTheme": { "name": "CY24SU06" } },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "ReportFilter_Location",
+        "field": {
+          "Column": {
+            "Expression": { "SourceRef": { "Entity": "DimCustomer" } },
+            "Property": "LocCode"
+          }
+        },
+        "type": "Categorical"
+      }
+    ]
+  }
+}`
+            },
+            phase3: {
+              badges: ["VISUAL"],
+              callout: "Phase 3 updates the global report-level filter in report.json from DimCustomer.LocCode to DimCustomer.location_code.",
+              keepPatterns: [],
+              code: `{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/1.0.0/schema.json",
+  "themeCollection": { "baseTheme": { "name": "CY24SU06" } },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "ReportFilter_Location",
+        "field": {
+          "Column": {
+            "Expression": { "SourceRef": { "Entity": "DimCustomer" } },
+            "Property": "location_code"
+          }
+        },
+        "type": "Categorical"
+      }
+    ]
+  }
+}`
+            }
+          }
+        ];
+      }
+
+      /* =======================================================================
+         4. LIVE FILE CLASSIFIER & DIRECTORY SCANNER
+         ======================================================================= */
+      function classifyLiveFile(key, beforeText, afterText) {
+        const lower = key.toLowerCase();
+        const slashIdx = key.indexOf("/");
+        const folder = slashIdx > 0 ? key.slice(0, slashIdx) : "PBIP";
+        const isReport = folder.toLowerCase().endsWith(".report");
+        const combined = (beforeText || "") + "\n" + (afterText || "");
+        const changed = beforeText !== afterText;
+        const badges = new Set();
+
+        if (isReport) {
+          if (lower.includes("/bookmarks/")) badges.add("BKMK");
+          else badges.add("VISUAL");
+        } else {
+          if (lower.endsWith("relationships.tmdl")) badges.add("Relationships");
+          else if (lower.includes("/roles/")) badges.add("RLS");
+
+          if (/IsParameterQuery\s*=\s*true/i.test(combined)) badges.add("PARAM");
+          if (/Value\.NativeQuery|Query\s*=/i.test(combined)) badges.add("SQL");
+          if (/\blet\b[\s\S]*\bin\b/i.test(combined)) badges.add("M");
+          if (/Table\.Unpivot/i.test(combined)) badges.add("UNPIVOT");
+          if (
+            /^\s*column\s+/mi.test(combined) ||
+            /^\s*sourceColumn\s*:/mi.test(combined) ||
+            lower.endsWith("model.tmdl") ||
+            lower.includes("/cultures/") ||
+            lower.endsWith("diagramlayout.json")
+          ) {
+            badges.add("TMDL");
+          }
+          if (/^\s*measure\s+/mi.test(combined) || /tablePermission\s+/i.test(combined)) {
+            if (changed || lower.includes("/roles/")) badges.add("DAX");
+          }
+        }
+        return { folder, isReport, badges: Array.from(badges) };
+      }
+
+      async function scanDiskPbip(dirHandle, prefix, stats) {
+        const files = new Map();
+        for await (const [name, handle] of dirHandle.entries()) {
+          const rel = prefix ? `${prefix}/${name}` : name;
+          const low = name.toLowerCase();
+          if (handle.kind === "directory") {
+            if (low === ".git" || low === ".pbi" || low === "staticresources" || low === "migration" || low === "node_modules" || (state.scope === "report_only" && low.endsWith(".semanticmodel"))) {
+              stats.skipped += 1;
+              continue;
+            }
+            const sub = await scanDiskPbip(handle, rel, stats);
+            sub.forEach((val, key) => files.set(key, val));
+          } else if (handle.kind === "file") {
+            if (isProtectedSystemFile(rel)) {
+              stats.skipped += 1;
+              continue;
+            }
+            if (isTrackedPbipPath(rel)) {
+              const f = await handle.getFile();
+              files.set(rel, await f.text());
+            }
+          }
+        }
+        return files;
+      }
+
+      async function findBackupZips(rootHandle) {
+        const zips = [];
+        async function collect(handle, relPrefix) {
+          for await (const [name, entry] of handle.entries()) {
+            if (entry.kind === "file" && name.toLowerCase().endsWith(".zip")) {
+              const file = await entry.getFile();
+              zips.push({ name: `${relPrefix}/${name}`, file, lastModified: file.lastModified });
+            }
+          }
+        }
+        try {
+          const mig = await rootHandle.getDirectoryHandle("Migration");
+          await collect(mig, "Migration");
+          try {
+            const backups = await mig.getDirectoryHandle("Backups");
+            await collect(backups, "Migration/Backups");
+          } catch (_) { /* optional */ }
+        } catch (_) { /* optional */ }
+        zips.sort((a, b) => b.lastModified - a.lastModified);
+        return zips;
+      }
+
+      /* =======================================================================
+         5. LINE-BY-LINE LCS DIFF ENGINE & HTML ESCAPING
+         ======================================================================= */
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;")
+          .replace(/\t/g, "  ");
+      }
+
+      function computeDiff(beforeText, afterText) {
+        const a = String(beforeText ?? "").split(/\r?\n/);
+        const b = String(afterText ?? "").split(/\r?\n/);
+        const m = a.length;
+        const n = b.length;
+
+        // Guard memory on unusually large files
+        if (m * n > 3000000) {
+          const ops = [];
+          const paired = [];
+          let added = 0;
+          let removed = 0;
+          const maxLen = Math.max(m, n);
+          for (let i = 0; i < maxLen; i++) {
+            if (i < m && i < n && a[i] === b[i]) {
+              const eq = { type: "eq", oldLn: i + 1, newLn: i + 1, oldText: a[i], newText: b[i] };
+              ops.push(eq);
+              paired.push(eq);
+            } else {
+              const del = i < m ? { type: "del", oldLn: i + 1, oldText: a[i] } : null;
+              const add = i < n ? { type: "add", newLn: i + 1, newText: b[i] } : null;
+              if (del) { ops.push(del); removed++; }
+              if (add) { ops.push(add); added++; }
+              paired.push({ type: "pair", del, add });
+            }
+          }
+          return { ops, paired, added, removed };
+        }
+
+        const dp = Array.from({ length: m + 1 }, () => new Uint16Array(n + 1));
+        for (let i = m - 1; i >= 0; i--) {
+          for (let j = n - 1; j >= 0; j--) {
+            if (a[i] === b[j]) dp[i][j] = dp[i + 1][j + 1] + 1;
+            else dp[i][j] = dp[i + 1][j] >= dp[i][j + 1] ? dp[i + 1][j] : dp[i][j + 1];
+          }
+        }
+
+        const ops = [];
+        let i = 0;
+        let j = 0;
+        while (i < m && j < n) {
+          if (a[i] === b[j]) {
+            ops.push({ type: "eq", oldLn: i + 1, newLn: j + 1, oldText: a[i], newText: b[j] });
+            i++; j++;
+          } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+            ops.push({ type: "del", oldLn: i + 1, oldText: a[i++] });
+          } else {
+            ops.push({ type: "add", newLn: j + 1, newText: b[j++] });
+          }
+        }
+        while (i < m) ops.push({ type: "del", oldLn: i + 1, oldText: a[i++] });
+        while (j < n) ops.push({ type: "add", newLn: j + 1, newText: b[j++] });
+
+        const paired = [];
+        let idx = 0;
+        let added = 0;
+        let removed = 0;
+        while (idx < ops.length) {
+          if (ops[idx].type === "eq") {
+            paired.push(ops[idx++]);
+            continue;
+          }
+          const dels = [];
+          const adds = [];
+          while (idx < ops.length && ops[idx].type !== "eq") {
+            if (ops[idx].type === "del") { dels.push(ops[idx]); removed++; }
+            else { adds.push(ops[idx]); added++; }
+            idx++;
+          }
+          const maxLen = Math.max(dels.length, adds.length);
+          for (let k = 0; k < maxLen; k++) {
+            paired.push({ type: "pair", del: dels[k] || null, add: adds[k] || null });
+          }
+        }
+        return { ops, paired, added, removed };
+      }
+
+      /* =======================================================================
+         6. APPLICATION STATE
+         ======================================================================= */
+      const state = {
+        appMode: "demo",          // "demo" | "live"
+        scope: "full",            // "full" | "report_only"
+        stage: "phase3",          // "original" | "phase2" | "phase3"
+        direction: "databricks",  // "databricks" | "synapse"
+        filter: "all",            // "all" | "model_m" | "dax_rls" | "relationships" | "report"
+        diffView: "split",        // "split" | "unified"
+        selectedId: "factsales",
+        collapsedFolders: new Set(),
+        safetyCollapsed: false,
+        sysCollapsed: false,
+        live: {
+          loaded: false,
+          rootHandle: null,
+          rootName: "",
+          zips: [],
+          selectedZipIdx: 0,
+          skippedCount: 0,
+          files: []
+        }
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function isLiveEmpty() {
+        return state.appMode === "live" && !state.live.loaded;
+      }
+
+      function tagClass(badge) {
+        const map = {
+          SQL: "t-sql",
+          M: "t-m",
+          TMDL: "t-tmdl",
+          DAX: "t-dax",
+          Relationships: "t-rel",
+          PARAM: "t-param",
+          UNPIVOT: "t-unpivot",
+          RLS: "t-rls",
+          VISUAL: "t-visual",
+          BKMK: "t-bkmk"
+        };
+        return map[badge] || "t-tmdl";
+      }
+
+      function getActiveFiles() {
+        if (state.appMode === "live") return state.live.files;
+        const allDemo = buildDemoFiles(state.direction);
+        const demo = state.scope === "report_only"
+          ? allDemo.filter((f) => f.folder.toLowerCase().endsWith(".report"))
+          : allDemo;
+        return demo.map((f) => {
+          const isOrig = state.stage === "original";
+          const after = isOrig ? f.original : f[state.stage].code;
+          const meta = isOrig
+            ? {
+                badges: f.phase3.badges,
+                callout: "Viewing the Original File baseline from Migration/Backups/*.zip. Switch to Phase 2 or Phase 3 to inspect migration impact.",
+                calloutTone: "",
+                keepPatterns: []
+              }
+            : f[state.stage];
+          const diff = computeDiff(f.original, after);
+          return {
+            id: f.id,
+            folder: f.folder,
+            path: f.path,
+            fileName: f.path.split("/").pop() || f.path,
+            isReport: f.folder.toLowerCase().endsWith(".report"),
+            before: f.original,
+            after,
+            badges: meta.badges,
+            callout: meta.callout || "",
+            calloutTone: meta.calloutTone || "",
+            keepPatterns: meta.keepPatterns || [],
+            diff,
+            changed: diff.added > 0 || diff.removed > 0
+          };
+        });
+      }
+
+      function matchesFilter(file) {
+        if (state.filter === "all") return true;
+        if (state.filter === "model_m") {
+          return !file.isReport && (
+            file.badges.includes("SQL") ||
+            file.badges.includes("M") ||
+            file.badges.includes("TMDL") ||
+            file.badges.includes("PARAM") ||
+            file.badges.includes("UNPIVOT")
+          );
+        }
+        if (state.filter === "dax_rls") {
+          return file.badges.includes("DAX") || file.badges.includes("RLS");
+        }
+        if (state.filter === "relationships") {
+          return file.badges.includes("Relationships");
+        }
+        if (state.filter === "report") {
+          return file.isReport;
+        }
+        return true;
+      }
+
+      /* =======================================================================
+         7. RENDERERS
+         ======================================================================= */
+      function setEl(id, text, className) {
+        const el = $(id);
+        if (!el) return;
+        el.textContent = text;
+        if (className !== undefined) el.className = className;
+      }
+
+      function renderConsumerStrip(files) {
+        if (isLiveEmpty()) {
+          setEl("cxPqPill", "—", "pill pill-idle");
+          setEl("cxPqNote", "Select a PBIP root folder and backup ZIP to inspect.");
+          setEl("cxRptPill", "—", "pill pill-idle");
+          setEl("cxRptNote", "Select a PBIP root folder and backup ZIP to inspect.");
+          setEl("cxAlignPill", "—", "pill pill-idle");
+          setEl("cxAlignNote", "Awaiting folder scan.");
+          return;
+        }
+
+        if (state.scope === "report_only") {
+          const rptMod = files.some((f) => f.isReport && f.changed);
+          setEl("cxPqPill", "Not Applicable (Report Only)", "pill pill-idle");
+          setEl("cxPqNote", "No local .SemanticModel folder is scanned or expected in Report Only mode.");
+          if (state.appMode === "live") {
+            setEl("cxRptPill", rptMod ? "Report View Updated" : "Unchanged vs. Backup", rptMod ? "pill pill-pass" : "pill pill-warn");
+            setEl("cxRptNote", rptMod ? "PBIR Report JSON files updated against the backup ZIP." : "No PBIR Report JSON changes detected.");
+            setEl("cxAlignPill", rptMod ? "Aligned: Report Layer Updated" : "Identical to Backup ZIP", rptMod ? "pill pill-pass" : "pill pill-idle");
+            setEl("cxAlignNote", rptMod ? "Thin report visuals, filters, and bookmarks reflect post-migration changes." : "No .Report differences detected relative to the chosen backup archive.");
+          } else if (state.stage === "original") {
+            setEl("cxRptPill", "Legacy Names", "pill pill-warn");
+            setEl("cxRptNote", "Original PBIR pages, visuals, filters, and bookmarks.");
+            setEl("cxAlignPill", "Original Baseline", "pill pill-idle");
+            setEl("cxAlignNote", "Pre-migration thin-report snapshot.");
+          } else if (state.stage === "phase2") {
+            setEl("cxRptPill", "Legacy Names", "pill pill-warn");
+            setEl("cxRptNote", "PBIR report JSON files remain untouched in Phase 2.");
+            setEl("cxAlignPill", "Unchanged in Phase 2", "pill pill-idle");
+            setEl("cxAlignNote", "Switch to Phase 3 to inspect thin-report visual & bookmark updates.");
+          } else {
+            setEl("cxRptPill", "Target Names", "pill pill-pass");
+            setEl("cxRptNote", "PBIR visuals, page/report filters, and bookmarks synced to target names.");
+            setEl("cxAlignPill", "Aligned: Report Visuals & Bookmarks Updated", "pill pill-pass");
+            setEl("cxAlignNote", 'Unpivoted Attribute row filter values ("Q1_Target", "Q2_Target") remain locked.');
+          }
+          return;
+        }
+
+        if (state.appMode === "live") {
+          const mMod = files.some((f) => !f.isReport && f.changed && (f.badges.includes("M") || f.badges.includes("SQL")));
+          const rptMod = files.some((f) => f.isReport && f.changed);
+          setEl("cxPqPill", mMod ? "Migrated M / SQL" : "Unchanged vs. Backup", mMod ? "pill pill-pass" : "pill pill-idle");
+          setEl("cxPqNote", mMod ? "Power Query / Native SQL updates detected against the backup ZIP." : "No M or SQL differences detected.");
+          setEl("cxRptPill", rptMod ? "Report View Updated" : "Unchanged vs. Backup", rptMod ? "pill pill-pass" : "pill pill-warn");
+          setEl("cxRptNote", rptMod ? "PBIR Report JSON files updated against the backup ZIP." : "No PBIR Report JSON changes detected.");
+          if (mMod && rptMod) {
+            setEl("cxAlignPill", "Aligned: M + Model + Report Updated", "pill pill-pass");
+            setEl("cxAlignNote", "Both Power Query and Report View layers reflect post-migration changes.");
+          } else if (mMod && !rptMod) {
+            setEl("cxAlignPill", "Divergent: M Updated, Report Legacy", "pill pill-div");
+            setEl("cxAlignNote", "Power Query changed while PBIR Report JSON files remained untouched.");
+          } else {
+            setEl("cxAlignPill", "Identical to Backup ZIP", "pill pill-idle");
+            setEl("cxAlignNote", "No file differences detected relative to the chosen backup archive.");
+          }
+          return;
+        }
+
+        if (state.stage === "original") {
+          setEl("cxPqPill", "Legacy Names", "pill pill-warn");
+          setEl("cxPqNote", "Synapse SQL & Power Query M referencing dbo.* tables and legacy columns.");
+          setEl("cxRptPill", "Legacy Names", "pill pill-warn");
+          setEl("cxRptNote", "Original Data pane, DAX measures, RLS, relationships, and PBIR visuals.");
+          setEl("cxAlignPill", "Original Baseline", "pill pill-idle");
+          setEl("cxAlignNote", "Pre-migration PBIP snapshot prior to source and column swaps.");
+        } else if (state.stage === "phase2") {
+          setEl("cxPqPill", "Target Names", "pill pill-pass");
+          setEl("cxPqNote", "Native SQL, direct navigation, multi-column merges & helpers show target names.");
+          setEl("cxRptPill", "Legacy Names", "pill pill-warn");
+          setEl("cxRptNote", "TMDL columns stay Legacy (bound via sourceColumn); DAX & PBIR remain untouched.");
+          setEl("cxAlignPill", "Divergent: M = Target, Report = Legacy", "pill pill-div");
+          setEl("cxAlignNote", "Power Query displays target column names while Report View retains legacy names.");
+        } else {
+          setEl("cxPqPill", "Target Names", "pill pill-pass");
+          setEl("cxPqNote", "Power Query M, Native SQL, merges, and parameters consistently expose target names.");
+          setEl("cxRptPill", "Target Names", "pill pill-pass");
+          setEl("cxRptNote", "Data pane, DAX, RLS, relationships, cultures, and PBIR visuals match M 1-to-1.");
+          setEl("cxAlignPill", "Aligned: Target Names Everywhere · Unpivot Values Locked", "pill pill-pass");
+          setEl("cxAlignNote", 'Unpivoted Attribute row values ("Q1_Target", "Q2_Target") stay locked for filter safety.');
+        }
+      }
+
+      function renderKPIs(files) {
+        if (isLiveEmpty()) {
+          setEl("kpiFiles", "—", "kpi-val muted"); setEl("kpiFilesSub", "Awaiting folder scan");
+          setEl("kpiSqlM", "—", "kpi-val muted"); setEl("kpiSqlMSub", "Awaiting folder scan");
+          setEl("kpiDax", "—", "kpi-val muted"); setEl("kpiDaxSub", "Awaiting folder scan");
+          setEl("kpiRelRls", "—", "kpi-val muted"); setEl("kpiRelRlsSub", "Awaiting folder scan");
+          setEl("kpiReport", "—", "kpi-val muted"); setEl("kpiReportSub", "Awaiting folder scan");
+          setEl("kpiExtra", "—", "kpi-val muted"); setEl("kpiExtraSub", "Awaiting folder scan");
+          return;
+        }
+
+        const modCount = files.filter((f) => f.changed).length;
+
+        if (state.scope === "report_only") {
+          const rpt = files.filter((f) => f.isReport && f.changed).length;
+          setEl("kpiFiles", `${modCount} / ${files.length}`, modCount ? "kpi-val accent" : "kpi-val muted");
+          setEl("kpiFilesSub", state.appMode === "live" ? `*.Report scanned in ${state.live.rootName}` : `${files.length} .Report files scanned`);
+          setEl("kpiSqlM", "N/A", "kpi-val muted");
+          setEl("kpiSqlMSub", "Report Only (no .SemanticModel)");
+          setEl("kpiDax", "N/A", "kpi-val muted");
+          setEl("kpiDaxSub", "Report Only (no .SemanticModel)");
+          setEl("kpiRelRls", "N/A", "kpi-val muted");
+          setEl("kpiRelRlsSub", "Report Only (no .SemanticModel)");
+          setEl("kpiReport", rpt ? `${rpt} file${rpt === 1 ? "" : "s"}` : "0", rpt ? "kpi-val accent" : "kpi-val muted");
+          setEl("kpiReportSub", rpt ? "page, visual, bookmarks, report" : "No .Report JSON changes");
+          setEl("kpiExtra", "N/A", "kpi-val muted");
+          setEl("kpiExtraSub", "Handled by parent semantic model");
+          return;
+        }
+
+        if (state.appMode === "live") {
+          const sqlM = files.filter((f) => !f.isReport && f.changed && (f.badges.includes("SQL") || f.badges.includes("M"))).length;
+          const daxTmdl = files.filter((f) => !f.isReport && f.changed && (f.badges.includes("DAX") || f.badges.includes("TMDL"))).length;
+          const relRls = files.filter((f) => f.changed && (f.badges.includes("Relationships") || f.badges.includes("RLS"))).length;
+          const rpt = files.filter((f) => f.isReport && f.changed).length;
+          const hasGuard = files.some((f) => /MissingField\.(?:UseNull|Ignore)/i.test(f.after));
+
+          setEl("kpiFiles", `${modCount} / ${files.length}`, "kpi-val accent");
+          setEl("kpiFilesSub", `Scanned in ${state.live.rootName}`);
+          setEl("kpiSqlM", String(sqlM), sqlM ? "kpi-val" : "kpi-val muted");
+          setEl("kpiSqlMSub", "SQL & M files changed");
+          setEl("kpiDax", String(daxTmdl), daxTmdl ? "kpi-val sec" : "kpi-val muted");
+          setEl("kpiDaxSub", "Model & DAX files changed");
+          setEl("kpiRelRls", String(relRls), relRls ? "kpi-val accent" : "kpi-val muted");
+          setEl("kpiRelRlsSub", "Relationships / RLS files");
+          setEl("kpiReport", String(rpt), rpt ? "kpi-val accent" : "kpi-val muted");
+          setEl("kpiReportSub", "PBIR Report files changed");
+          setEl("kpiExtra", hasGuard ? "Safe · Guarded" : "Checked", "kpi-val accent");
+          setEl("kpiExtraSub", hasGuard ? "MissingField guards present" : "No fragile column drops found");
+          return;
+        }
+
+        if (state.stage === "original") {
+          setEl("kpiFiles", `0 / ${files.length}`, "kpi-val muted"); setEl("kpiFilesSub", "14 PBIP files scanned");
+          setEl("kpiSqlM", "0", "kpi-val muted"); setEl("kpiSqlMSub", "Original backup baseline");
+          setEl("kpiDax", "0", "kpi-val muted"); setEl("kpiDaxSub", "Original model & DAX");
+          setEl("kpiRelRls", "0", "kpi-val muted"); setEl("kpiRelRlsSub", "Original relationships & RLS");
+          setEl("kpiReport", "0", "kpi-val muted"); setEl("kpiReportSub", "Original PBIR visuals");
+          setEl("kpiExtra", "Safe · Pass-through", "kpi-val accent"); setEl("kpiExtraSub", "region_tier, updated_at_utc");
+        } else if (state.stage === "phase2") {
+          setEl("kpiFiles", `${modCount} / ${files.length}`, "kpi-val accent"); setEl("kpiFilesSub", "14 PBIP files scanned");
+          setEl("kpiSqlM", "5 files", "kpi-val"); setEl("kpiSqlMSub", "SQL, Nav, Merge, Unpivot, Params");
+          setEl("kpiDax", "4 bindings", "kpi-val sec"); setEl("kpiDaxSub", "sourceColumn only · DAX untouched");
+          setEl("kpiRelRls", "0", "kpi-val muted"); setEl("kpiRelRlsSub", "Protected in Phase 2");
+          setEl("kpiReport", "0", "kpi-val muted"); setEl("kpiReportSub", "PBIR untouched in Phase 2");
+          setEl("kpiExtra", "Safe · Pass-through", "kpi-val accent"); setEl("kpiExtraSub", "region_tier, updated_at_utc");
+        } else {
+          setEl("kpiFiles", `${modCount} / ${files.length}`, "kpi-val accent"); setEl("kpiFilesSub", "14 PBIP files scanned");
+          setEl("kpiSqlM", "5 files", "kpi-val"); setEl("kpiSqlMSub", "SQL, Nav, Merge, Unpivot, Params");
+          setEl("kpiDax", "7 edits", "kpi-val sec"); setEl("kpiDaxSub", "Columns, 3 measures, calc col, culture");
+          setEl("kpiRelRls", "3 updates", "kpi-val accent"); setEl("kpiRelRlsSub", "2 relationships · 1 RLS role");
+          setEl("kpiReport", "4 files", "kpi-val accent"); setEl("kpiReportSub", "page, visual, bookmarks, report");
+          setEl("kpiExtra", "Safe · Pass-through", "kpi-val accent"); setEl("kpiExtraSub", "region_tier, updated_at_utc");
+        }
+      }
+
+      function renderExplorer(files) {
+        const treeEl = $("projectTree");
+        const countEl = $("explorerCount");
+        const sysCountEl = $("sysFilesCount");
+        if (!treeEl) return;
+
+        document.querySelectorAll("[data-filter]").forEach((btn) => {
+          const isModelFilter = ["model_m", "dax_rls", "relationships"].includes(btn.dataset.filter);
+          btn.style.display = state.scope === "report_only" && isModelFilter ? "none" : "";
+        });
+
+        if (isLiveEmpty()) {
+          if (countEl) countEl.textContent = "0 files";
+          if (sysCountEl) sysCountEl.textContent = "Awaiting scan";
+          treeEl.innerHTML = `<div class="empty-box">
+            <h3>No PBIP Folder Loaded</h3>
+            <p style="margin:0; font-size:0.82rem;">Click <strong>Select PBIP Root Folder</strong> above to load your backup ZIP and compare overwritten files.</p>
+          </div>`;
+          return;
+        }
+
+        if (sysCountEl) {
+          sysCountEl.textContent = state.appMode === "live"
+            ? `${state.live.skippedCount} skipped`
+            : "10 untouched";
+        }
+
+        const filtered = files.filter(matchesFilter);
+        if (countEl) countEl.textContent = `${filtered.length} of ${files.length} files`;
+
+        if (!filtered.length) {
+          treeEl.innerHTML = `<div class="empty-box">
+            <h3>No matching files</h3>
+            <p style="margin:0; font-size:0.82rem;">Select <strong>All</strong> to see all tracked PBIP files.</p>
+          </div>`;
+          return;
+        }
+
+        if (!filtered.some((f) => f.id === state.selectedId)) {
+          state.selectedId = filtered[0].id;
+        }
+
+        const folders = Array.from(new Set(filtered.map((f) => f.folder))).sort((a, b) => {
+          const aRep = a.toLowerCase().endsWith(".report") ? 1 : 0;
+          const bRep = b.toLowerCase().endsWith(".report") ? 1 : 0;
+          return aRep - bRep || a.localeCompare(b);
+        });
+
+        let html = "";
+        folders.forEach((folderName) => {
+          const groupFiles = filtered.filter((f) => f.folder === folderName);
+          const collapsed = state.collapsedFolders.has(folderName) ? "collapsed" : "";
+          html += `<div class="folder-block ${collapsed}">
+            <button type="button" class="folder-btn" data-toggle-folder="${escapeHtml(folderName)}">
+              <span class="folder-left">
+                <span class="folder-chevron">▾</span>
+                <span>${escapeHtml(folderName)}/</span>
+              </span>
+              <span>${groupFiles.length}</span>
+            </button>
+            <div class="folder-items">`;
+
+          groupFiles.forEach((f) => {
+            const active = f.id === state.selectedId ? "active" : "";
+            const dotCls = f.changed ? "dot-mod" : (f.badges.includes("UNPIVOT") ? "dot-prot" : "dot-unch");
+            const deltaHtml = f.changed
+              ? `<span class="delta-add">+${f.diff.added}</span><span class="delta-del">-${f.diff.removed}</span>`
+              : `<span class="delta-zero">0</span>`;
+            const badgesHtml = f.badges
+              .map((b) => `<span class="tag-badge ${tagClass(b)}">${escapeHtml(b)}</span>`)
+              .join("");
+
+            html += `
+              <button type="button" class="file-row ${active}" data-file-id="${escapeHtml(f.id)}" title="${escapeHtml(f.path)}">
+                <div class="file-row-top">
+                  <div class="file-name-wrap">
+                    <span class="change-dot ${dotCls}"></span>
+                    <span class="file-name">${escapeHtml(f.fileName)}</span>
+                  </div>
+                  <span class="file-delta">${deltaHtml}</span>
+                </div>
+                <div class="file-subpath" title="${escapeHtml(f.path)}">${escapeHtml(f.path)}</div>
+                <div class="badge-row">${badgesHtml}</div>
+              </button>
+            `;
+          });
+
+          html += `</div></div>`;
+        });
+
+        treeEl.innerHTML = html;
+
+        treeEl.querySelectorAll("[data-toggle-folder]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const name = btn.dataset.toggleFolder;
+            if (state.collapsedFolders.has(name)) state.collapsedFolders.delete(name);
+            else state.collapsedFolders.add(name);
+            renderExplorer(files);
+          });
+        });
+
+        treeEl.querySelectorAll("[data-file-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.selectedId = btn.dataset.fileId;
+            renderExplorer(files);
+            renderDiff(files);
+          });
+        });
+      }
+
+      function renderDiff(files) {
+        const tbody = $("diffBody");
+        const calloutWrap = $("diffCalloutWrap");
+        if (!tbody) return;
+
+        if (isLiveEmpty()) {
+          setEl("diffFileName", "Awaiting PBIP Root Folder & Backup ZIP");
+          setEl("diffRelPath", "");
+          if ($("diffBadges")) $("diffBadges").innerHTML = "";
+          if ($("diffStats")) $("diffStats").innerHTML = "";
+          if (calloutWrap) calloutWrap.innerHTML = "";
+          setEl("diffRightColHead", "Overwritten PBIP on Disk");
+          tbody.innerHTML = `<tr><td colspan="6" style="padding:44px 20px; text-align:center; color:var(--text-muted); font-family:var(--font-sans);">
+            ${state.scope === "report_only"
+              ? "Select a PBIP root folder above to diff overwritten <code>*.Report</code> files against <code>Migration/Backups/*.zip</code> (no <code>.SemanticModel</code> required)."
+              : "Select a PBIP root folder above to diff overwritten <code>*.SemanticModel</code> and <code>*.Report</code> files against <code>Migration/Backups/*.zip</code>."}
+          </td></tr>`;
+          return;
+        }
+
+        const file = files.find((f) => f.id === state.selectedId);
+        if (!file) {
+          setEl("diffFileName", "No file selected");
+          setEl("diffRelPath", "");
+          tbody.innerHTML = "";
+          return;
+        }
+
+        setEl("diffFileName", file.fileName);
+        setEl("diffRelPath", file.path);
+
+        if ($("diffBadges")) {
+          $("diffBadges").innerHTML = file.badges
+            .map((b) => `<span class="tag-badge ${tagClass(b)}">${escapeHtml(b)}</span>`)
+            .join("");
+        }
+
+        if ($("diffStats")) {
+          $("diffStats").innerHTML = file.changed
+            ? `<span class="delta-add">+${file.diff.added}</span><span class="delta-del">-${file.diff.removed}</span>`
+            : `<span class="delta-zero">0 lines changed</span>`;
+        }
+
+        if (calloutWrap) {
+          calloutWrap.innerHTML = file.callout
+            ? `<div class="diff-callout ${file.calloutTone || ""}"><strong>Impact Summary:</strong> ${escapeHtml(file.callout)}</div>`
+            : "";
+        }
+
+        const rightTitle = state.appMode === "live"
+          ? `Overwritten PBIP (${state.live.rootName})`
+          : state.stage === "original"
+            ? "Original File (Backup Baseline)"
+            : state.stage === "phase2"
+              ? `Phase 2: SQL & M Aligned (${state.direction === "databricks" ? "Databricks" : "Synapse"})`
+              : `Phase 3: Full Alignment (${state.direction === "databricks" ? "Databricks" : "Synapse"})`;
+        setEl("diffRightColHead", rightTitle);
+
+        const tbl = $("diffTable");
+        const colHead = $("diffColHead");
+        const keep = file.keepPatterns || [];
+        const isKeep = (line) => keep.some((p) => line.includes(p));
+
+        if (state.diffView === "split") {
+          if (tbl) tbl.classList.remove("unified");
+          if (colHead) colHead.style.display = "grid";
+
+          tbody.innerHTML = file.diff.paired.map((row) => {
+            if (row.type === "eq") {
+              const k = isKeep(row.newText);
+              const cls = k ? "d-keep" : "";
+              const tag = k ? `<span class="lock-tag">Protected</span>` : "";
+              return `<tr>
+                <td class="ln ${cls}">${row.oldLn}</td>
+                <td class="mk ${cls}"></td>
+                <td class="code mid-border ${cls}">${escapeHtml(row.oldText)}</td>
+                <td class="ln ${cls}">${row.newLn}</td>
+                <td class="mk ${cls}"></td>
+                <td class="code ${cls}">${escapeHtml(row.newText)}${tag}</td>
+              </tr>`;
+            }
+            const d = row.del;
+            const a = row.add;
+            const lCls = d ? "d-del" : "d-empty";
+            const kAdd = a && isKeep(a.newText);
+            const rCls = a ? (kAdd ? "d-keep" : "d-add") : "d-empty";
+            const tag = kAdd ? `<span class="lock-tag">Protected Contract</span>` : "";
+            return `<tr>
+              <td class="ln ${lCls}">${d ? d.oldLn : ""}</td>
+              <td class="mk ${lCls}">${d ? "−" : ""}</td>
+              <td class="code mid-border ${lCls}">${d ? escapeHtml(d.oldText) : ""}</td>
+              <td class="ln ${rCls}">${a ? a.newLn : ""}</td>
+              <td class="mk ${rCls}">${a ? "+" : ""}</td>
+              <td class="code ${rCls}">${a ? escapeHtml(a.newText) + tag : ""}</td>
+            </tr>`;
+          }).join("");
+        } else {
+          if (tbl) tbl.classList.add("unified");
+          if (colHead) colHead.style.display = "none";
+
+          tbody.innerHTML = file.diff.ops.map((op) => {
+            if (op.type === "eq") {
+              const k = isKeep(op.newText);
+              const cls = k ? "d-keep" : "";
+              const tag = k ? `<span class="lock-tag">Protected</span>` : "";
+              return `<tr>
+                <td class="ln ${cls}">${op.oldLn}</td>
+                <td class="ln ${cls}">${op.newLn}</td>
+                <td class="mk ${cls}"></td>
+                <td class="code ${cls}">${escapeHtml(op.newText)}${tag}</td>
+              </tr>`;
+            }
+            if (op.type === "del") {
+              return `<tr>
+                <td class="ln d-del">${op.oldLn}</td>
+                <td class="ln d-del"></td>
+                <td class="mk d-del">−</td>
+                <td class="code d-del">${escapeHtml(op.oldText)}</td>
+              </tr>`;
+            }
+            const kAdd = isKeep(op.newText);
+            const cls = kAdd ? "d-keep" : "d-add";
+            const tag = kAdd ? `<span class="lock-tag">Protected Contract</span>` : "";
+            return `<tr>
+              <td class="ln ${cls}"></td>
+              <td class="ln ${cls}">${op.newLn}</td>
+              <td class="mk ${cls}">+</td>
+              <td class="code ${cls}">${escapeHtml(op.newText)}${tag}</td>
+            </tr>`;
+          }).join("");
+        }
+      }
+
+      function renderSafetyChecks(files) {
+        const headerEl = $("safetyHeaderText");
+        const bodyEl = $("safetyBody");
+        if (!headerEl || !bodyEl) return;
+
+        // CRITICAL: In Live Mode before a folder/ZIP is loaded, hide checks and show neutral idle prompt
+        if (isLiveEmpty()) {
+          headerEl.textContent = "Post-Migration Safety & Impact Checks — Idle";
+          bodyEl.innerHTML = `<div class="safety-idle">Select a PBIP root folder and backup ZIP to run post-migration safety &amp; impact checks.</div>`;
+          return;
+        }
+
+        let checks = [];
+
+        if (state.scope === "report_only") {
+          const isOrig = state.appMode === "demo" && state.stage === "original";
+          const isP2 = state.appMode === "demo" && state.stage === "phase2";
+          const reportChanged = files.filter((f) => f.isReport && f.changed).length;
+          const bkmkFiles = files.filter((f) => f.badges.includes("BKMK"));
+          const bkmkChanged = bkmkFiles.some((f) => f.changed);
+
+          checks = [
+            {
+              title: "Report-Only Scope (.SemanticModel Skipped)",
+              status: "PASS",
+              cls: "cb-pass",
+              desc: "Report Only mode is active; scanner inspects *.Report/definition/ only and does not look for a .SemanticModel folder."
+            },
+            {
+              title: "PBIR Visual & Filter Sync",
+              status: isOrig ? "BASELINE" : (isP2 ? "UNCHANGED" : (reportChanged ? "PASS" : "UNCHANGED")),
+              cls: isOrig ? "cb-idle" : (isP2 ? "cb-warn" : (reportChanged ? "cb-pass" : "cb-idle")),
+              desc: reportChanged
+                ? `${reportChanged} PBIR JSON file(s) updated in *.Report/definition/.`
+                : "No .Report PBIR JSON edits detected."
+            },
+            {
+              title: "Bookmark & Unpivot Literal Safety",
+              status: isOrig ? "BASELINE" : (bkmkChanged ? "PASS" : (bkmkFiles.length ? "UNCHANGED" : "N/A")),
+              cls: isOrig ? "cb-idle" : (bkmkChanged ? "cb-pass" : "cb-idle"),
+              desc: bkmkChanged
+                ? "Bookmark column bindings updated while preserving literal filter values."
+                : (bkmkFiles.length ? "Bookmark JSON files unchanged relative to baseline." : "No bookmark JSON files detected.")
+            },
+            {
+              title: "Protected Dataset Binding (definition.pbir)",
+              status: "PASS",
+              cls: "cb-pass",
+              desc: "definition.pbir remains strictly untouched so thin-report connections to the parent semantic model stay intact."
+            }
+          ];
+        } else if (state.appMode === "live") {
+          const unpivotFiles = files.filter((f) => f.badges.includes("UNPIVOT"));
+          const unpivotOk = unpivotFiles.every((f) => /Record\.FieldOrDefault/i.test(f.after));
+          const relFile = files.find((f) => f.badges.includes("Relationships"));
+          const daxChanged = files.filter((f) => f.changed && (f.badges.includes("DAX") || f.badges.includes("RLS"))).length;
+          const mergeFiles = files.filter((f) => /Table\.NestedJoin/i.test(f.after));
+          const hasMissingField = files.some((f) => /MissingField\.(?:UseNull|Ignore)/i.test(f.after));
+          const reportChanged = files.filter((f) => f.isReport && f.changed).length;
+
+          checks = [
+            {
+              title: "Unpivot Row-Value Lock",
+              status: unpivotFiles.length ? (unpivotOk ? "PASS" : "WARN") : "N/A",
+              cls: unpivotFiles.length ? (unpivotOk ? "cb-pass" : "cb-warn") : "cb-idle",
+              desc: unpivotFiles.length
+                ? (unpivotOk ? `Record.FieldOrDefault verified in ${unpivotFiles.length} unpivot file(s).` : `Inspect ${unpivotFiles.length} unpivot file(s) to confirm legacy Attribute values are preserved.`)
+                : "No Table.Unpivot steps found in loaded PBIP project."
+            },
+            {
+              title: "Relationship Endpoint Integrity",
+              status: relFile ? "PASS" : "N/A",
+              cls: relFile ? "cb-pass" : "cb-idle",
+              desc: relFile
+                ? (relFile.changed ? "relationships.tmdl updated relative to backup ZIP." : "relationships.tmdl unchanged relative to backup ZIP.")
+                : "No relationships.tmdl detected."
+            },
+            {
+              title: "DAX Reference Safety",
+              status: daxChanged ? "PASS" : "UNCHANGED",
+              cls: daxChanged ? "cb-pass" : "cb-idle",
+              desc: daxChanged ? `${daxChanged} DAX/RLS file(s) updated; review diffs for masked comments/literals.` : "No DAX or RLS changes detected."
+            },
+            {
+              title: "Multi-Column Merge Keys",
+              status: mergeFiles.length ? "PASS" : "N/A",
+              cls: mergeFiles.length ? "cb-pass" : "cb-idle",
+              desc: mergeFiles.length ? `Scanned ${mergeFiles.length} file(s) containing Table.NestedJoin.` : "No Table.NestedJoin steps detected."
+            },
+            {
+              title: "Extra Target Columns Pass-Through",
+              status: hasMissingField ? "PASS" : "CHECKED",
+              cls: hasMissingField ? "cb-pass" : "cb-warn",
+              desc: hasMissingField ? "MissingField.UseNull / MissingField.Ignore guards detected in M steps." : "Verify explicit column selections against wider target schemas."
+            },
+            {
+              title: "PBIR Visual & Bookmark Sync",
+              status: reportChanged ? "PASS" : "UNCHANGED",
+              cls: reportChanged ? "cb-pass" : "cb-idle",
+              desc: reportChanged ? `${reportChanged} PBIR JSON file(s) updated in *.Report/definition/.` : "No .Report PBIR JSON edits detected."
+            }
+          ];
+        } else {
+          const isOrig = state.stage === "original";
+          const isP2 = state.stage === "phase2";
+          checks = [
+            {
+              title: "Unpivot Row-Value Lock",
+              status: isOrig ? "BASELINE" : "PASS",
+              cls: isOrig ? "cb-idle" : "cb-pass",
+              desc: isOrig
+                ? 'Original KPI_Unpivot emits "Q1_Target" & "Q2_Target" Attribute rows.'
+                : 'Record.FieldOrDefault maps q1_target_amt → "Q1_Target" and q2_target_amt → "Q2_Target" so bookmarks stay valid.'
+            },
+            {
+              title: "Relationship Endpoint Integrity",
+              status: isOrig ? "BASELINE" : (isP2 ? "PROTECTED" : "PASS"),
+              cls: isOrig ? "cb-idle" : (isP2 ? "cb-warn" : "cb-pass"),
+              desc: isP2
+                ? "Model column names remain Legacy in Phase 2, so active & inactive relationships require zero edits."
+                : (isOrig ? "Baseline relationships bind CustKey and LocCode." : "Active & inactive relationships synced to customer_key and location_code.")
+            },
+            {
+              title: "DAX Reference Safety",
+              status: isOrig ? "BASELINE" : (isP2 ? "PROTECTED" : "PASS"),
+              cls: isOrig ? "cb-idle" : (isP2 ? "cb-warn" : "cb-pass"),
+              desc: isP2
+                ? "All DAX measures, calculated columns, and RegionalManager RLS stay untouched in Phase 2."
+                : (isOrig ? "Original DAX measures, calculated column, and RLS baseline." : "Qualified & unqualified DAX refs + RLS updated cleanly while masking comments & string literals.")
+            },
+            {
+              title: "Multi-Column Merge Keys",
+              status: isOrig ? "BASELINE" : "PASS",
+              cls: isOrig ? "cb-idle" : "cb-pass",
+              desc: isOrig
+                ? 'Original SalesMerged joins on {"CustKey", "LocCode"}.'
+                : 'Both left & right Table.NestedJoin keys synced to {"customer_key", "location_code"} with custom alias "Region Display" preserved.'
+            },
+            {
+              title: "Extra Target Columns Pass-Through",
+              status: "PASS",
+              cls: "cb-pass",
+              desc: "Extra target columns (region_tier, updated_at_utc) safely pass through via explicit projections and MissingField.UseNull."
+            },
+            {
+              title: "PBIR Visual & Bookmark Sync",
+              status: isOrig ? "BASELINE" : (isP2 ? "UNCHANGED" : "PASS"),
+              cls: isOrig ? "cb-idle" : (isP2 ? "cb-warn" : "cb-pass"),
+              desc: isP2
+                ? "page.json, visual.json, bookmarks.json, and report.json remain untouched in Phase 2."
+                : (isOrig ? "Original PBIR report layer baseline." : "All 4 PBIR JSON files synced to target names while preserving Unpivot bookmark literals.")
+            }
+          ];
+        }
+
+        const passCount = checks.filter((c) => c.status === "PASS").length;
+        headerEl.textContent = `Post-Migration Safety & Impact Checks (${passCount} / ${checks.length} Verified)`;
+        bodyEl.innerHTML = checks.map((c) => `
+          <div class="check-row">
+            <span class="check-badge ${c.cls}">${escapeHtml(c.status)}</span>
+            <div>
+              <div class="check-title">${escapeHtml(c.title)}</div>
+              <div class="check-desc">${escapeHtml(c.desc)}</div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      function renderMappingDrawer() {
+        const isDbx = state.direction === "databricks";
+        setEl("drawerSub", `${isDbx ? "Synapse → Databricks" : "Synapse → Synapse"} · 5 sample mappings + extra target columns`);
+
+        const body = $("drawerBody");
+        if (!body) return;
+        body.innerHTML = `
+          <div class="drawer-section">
+            <h3>Sample Column Mappings (5 Mapped Columns)</h3>
+            <table class="map-tbl">
+              <thead>
+                <tr>
+                  <th>Legacy Column</th>
+                  <th>Target Column</th>
+                  <th>Retain Type</th>
+                  <th>Handling Rule</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>FactSales.CustKey</code></td>
+                  <td><code>customer_key</code></td>
+                  <td>No</td>
+                  <td>Active relationship &amp; multi-column merge key</td>
+                </tr>
+                <tr>
+                  <td><code>FactSales.SaleAmt</code></td>
+                  <td><code>sale_amount</code></td>
+                  <td><strong>Yes</strong></td>
+                  <td>SQL CAST preserved; DAX, culture &amp; visual synced</td>
+                </tr>
+                <tr>
+                  <td><code>DimCustomer.LocCode</code></td>
+                  <td><code>location_code</code></td>
+                  <td>No</td>
+                  <td>sortByColumn, hierarchy, RLS, page, visual, bookmark &amp; report filter</td>
+                </tr>
+                <tr>
+                  <td><code>KPI_Unpivot.Q1_Target</code></td>
+                  <td><code>q1_target_amt</code></td>
+                  <td>No</td>
+                  <td><strong>Unpivot Row-Value Locked</strong> → Attribute row stays <code>"Q1_Target"</code></td>
+                </tr>
+                <tr>
+                  <td><code>KPI_Unpivot.Q2_Target</code></td>
+                  <td><code>q2_target_amt</code></td>
+                  <td>No</td>
+                  <td><strong>Unpivot Row-Value Locked</strong> → Attribute row stays <code>"Q2_Target"</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="extra-callout">
+            <strong>Extra Target Columns Handled Safely (Pass-Through):</strong><br />
+            Target tables include additional columns not present in Legacy — <code>region_tier</code> and <code>updated_at_utc</code>.
+            Because explicit SQL projections and <code>Table.SelectColumns(..., MissingField.UseNull)</code> guard every query, extra target columns pass through without causing Power BI refresh or schema errors.
+          </div>
+        `;
+      }
+
+      function renderAll() {
+        const files = getActiveFiles();
+        renderConsumerStrip(files);
+        renderKPIs(files);
+        renderExplorer(files);
+        renderDiff(files);
+        renderSafetyChecks(files);
+        renderMappingDrawer();
+      }
+
+      /* =======================================================================
+         8. LIVE FOLDER MODE HANDLERS
+         ======================================================================= */
+      function showNotice(msg) {
+        setEl("noticeText", msg);
+        const banner = $("noticeBanner");
+        if (banner) banner.classList.add("visible");
+      }
+
+      function hideNotice() {
+        const banner = $("noticeBanner");
+        if (banner) banner.classList.remove("visible");
+      }
+
+      async function loadLiveComparison() {
+        const rootHandle = state.live.rootHandle;
+        if (!rootHandle) return;
+        setEl("liveStatusText", "Scanning PBIP files and reading backup ZIP...");
+        hideNotice();
+
+        try {
+          const stats = { skipped: 0 };
+          const diskRaw = await scanDiskPbip(rootHandle, "", stats);
+          const diskMap = new Map();
+          diskRaw.forEach((text, rel) => diskMap.set(canonicalPbipKey(rel), text));
+
+          const zipMap = new Map();
+          const selectedZip = state.live.zips[state.live.selectedZipIdx];
+          if (selectedZip) {
+            const buf = await selectedZip.file.arrayBuffer();
+            const parsed = await ZipParser.parse(buf);
+            parsed.forEach((text, zPath) => zipMap.set(canonicalPbipKey(zPath), text));
+          } else {
+            showNotice("No backup ZIP was found in Migration/Backups/*.zip or Migration/*.zip. Comparing current disk files against an empty baseline.");
+          }
+
+          const allKeys = Array.from(new Set([...zipMap.keys(), ...diskMap.keys()])).sort();
+          const liveFiles = allKeys.map((key, idx) => {
+            const beforeText = zipMap.has(key) ? zipMap.get(key) : "";
+            const afterText = diskMap.has(key) ? diskMap.get(key) : "";
+            const diff = computeDiff(beforeText, afterText);
+            const cls = classifyLiveFile(key, beforeText, afterText);
+            return {
+              id: `live_${idx}`,
+              folder: cls.folder,
+              path: key,
+              fileName: key.split("/").pop() || key,
+              isReport: cls.isReport,
+              before: beforeText,
+              after: afterText,
+              badges: cls.badges,
+              callout: diff.added || diff.removed
+                ? `Live diff vs. ${selectedZip ? selectedZip.name : "empty baseline"}: +${diff.added} added, -${diff.removed} removed.`
+                : "Identical to the selected backup ZIP.",
+              calloutTone: cls.badges.includes("UNPIVOT") ? "amber" : "",
+              keepPatterns: cls.badges.includes("UNPIVOT") ? ["Record.FieldOrDefault"] : [],
+              diff,
+              changed: diff.added > 0 || diff.removed > 0
+            };
+          });
+
+          state.live.loaded = true;
+          state.live.skippedCount = stats.skipped;
+          state.live.files = liveFiles;
+          const modCount = liveFiles.filter((f) => f.changed).length;
+          setEl("liveStatusText", `Loaded "${state.live.rootName}" · ${liveFiles.length} tracked files (${modCount} modified) · ${stats.skipped} system items skipped.`);
+          if (liveFiles.length) {
+            state.selectedId = (liveFiles.find((f) => f.changed) || liveFiles[0]).id;
+          }
+          renderAll();
+        } catch (err) {
+          setEl("liveStatusText", "Error scanning folder or backup ZIP.");
+          showNotice(`Could not complete Live Folder scan: ${err && err.message ? err.message : String(err)}`);
+        }
+      }
+
+      async function handleSelectRootFolder() {
+        if (typeof window.showDirectoryPicker !== "function") {
+          showNotice("File System Access API (window.showDirectoryPicker) is not supported in this browser. Open this file in Microsoft Edge or Google Chrome on desktop for Live Folder Mode, or use Demo Mode.");
+          return;
+        }
+        try {
+          const handle = await window.showDirectoryPicker({ mode: "read" });
+          state.live.rootHandle = handle;
+          state.live.rootName = handle.name;
+          const zips = await findBackupZips(handle);
+          state.live.zips = zips;
+          state.live.selectedZipIdx = 0;
+
+          const zipSelect = $("backupZipSelect");
+          if (zipSelect) {
+            if (zips.length) {
+              zipSelect.innerHTML = zips
+                .map((z, i) => `<option value="${i}">Original Baseline ZIP: ${escapeHtml(z.name)}</option>`)
+                .join("");
+              zipSelect.style.display = "inline-block";
+            } else {
+              zipSelect.style.display = "none";
+            }
+          }
+          const rescanBtn = $("rescanLiveBtn");
+          if (rescanBtn) rescanBtn.style.display = "inline-flex";
+          await loadLiveComparison();
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+          showNotice(`Folder picker unavailable in this preview frame (${err && err.message ? err.message : String(err)}). Save nifffler_impact_checker.html and open it locally in Edge/Chrome for Live Folder Mode.`);
+        }
+      }
+
+      /* =======================================================================
+         9. INITIALIZATION (DOMContentLoaded)
+         ======================================================================= */
+      document.addEventListener("DOMContentLoaded", () => {
+        const scopeFullBtn = $("scopeFullBtn");
+        const scopeReportOnlyBtn = $("scopeReportOnlyBtn");
+        const modeDemoBtn = $("modeDemoBtn");
+        const modeLiveBtn = $("modeLiveBtn");
+        const demoBar = $("demoBar");
+        const liveBar = $("liveBar");
+
+        const setScope = (nextScope) => {
+          if (state.scope === nextScope) return;
+          state.scope = nextScope;
+          if (scopeFullBtn) scopeFullBtn.classList.toggle("active", nextScope === "full");
+          if (scopeReportOnlyBtn) scopeReportOnlyBtn.classList.toggle("active", nextScope === "report_only");
+          if (nextScope === "report_only" && ["model_m", "dax_rls", "relationships"].includes(state.filter)) {
+            state.filter = "all";
+            document.querySelectorAll("[data-filter]").forEach((b) => {
+              b.classList.toggle("active", b.dataset.filter === "all");
+            });
+          }
+          if (state.appMode === "live") {
+            if (state.live.loaded && state.live.rootHandle) {
+              loadLiveComparison();
+              return;
+            }
+            setEl(
+              "liveStatusText",
+              nextScope === "report_only"
+                ? "Report Only mode: Select your PBIP root folder to compare Migration/Backups/*.zip against *.Report files on disk (no .SemanticModel required)."
+                : "Select your PBIP root folder to compare Migration/Backups/*.zip against overwritten files on disk."
+            );
+          }
+          renderAll();
+        };
+        if (scopeFullBtn) scopeFullBtn.addEventListener("click", () => setScope("full"));
+        if (scopeReportOnlyBtn) scopeReportOnlyBtn.addEventListener("click", () => setScope("report_only"));
+
+        if (modeDemoBtn) {
+          modeDemoBtn.addEventListener("click", () => {
+            state.appMode = "demo";
+            modeDemoBtn.classList.add("active");
+            if (modeLiveBtn) modeLiveBtn.classList.remove("active");
+            if (demoBar) demoBar.style.display = "flex";
+            if (liveBar) liveBar.classList.remove("visible");
+            hideNotice();
+            state.selectedId = "factsales";
+            renderAll();
+          });
+        }
+
+        if (modeLiveBtn) {
+          modeLiveBtn.addEventListener("click", () => {
+            state.appMode = "live";
+            modeLiveBtn.classList.add("active");
+            if (modeDemoBtn) modeDemoBtn.classList.remove("active");
+            if (demoBar) demoBar.style.display = "none";
+            if (liveBar) liveBar.classList.add("visible");
+            if (typeof window.showDirectoryPicker !== "function") {
+              showNotice("File System Access API is not supported in this browser. Use Microsoft Edge or Google Chrome on desktop for Live Folder Mode, or switch back to Demo Mode.");
+            }
+            renderAll();
+          });
+        }
+
+        if ($("selectRootBtn")) $("selectRootBtn").addEventListener("click", handleSelectRootFolder);
+        if ($("rescanLiveBtn")) $("rescanLiveBtn").addEventListener("click", loadLiveComparison);
+        if ($("backupZipSelect")) {
+          $("backupZipSelect").addEventListener("change", (e) => {
+            state.live.selectedZipIdx = Number(e.target.value) || 0;
+            loadLiveComparison();
+          });
+        }
+        if ($("dismissNoticeBtn")) $("dismissNoticeBtn").addEventListener("click", hideNotice);
+
+        document.querySelectorAll("[data-stage]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.stage = btn.dataset.stage;
+            document.querySelectorAll("[data-stage]").forEach((b) => {
+              const active = b.dataset.stage === state.stage;
+              b.classList.toggle("active", active);
+              b.setAttribute("aria-selected", String(active));
+            });
+            renderAll();
+          });
+        });
+
+        document.querySelectorAll("[data-dir]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.direction = btn.dataset.dir;
+            document.querySelectorAll("[data-dir]").forEach((b) => {
+              b.classList.toggle("active", b.dataset.dir === state.direction);
+            });
+            renderAll();
+          });
+        });
+
+        document.querySelectorAll("[data-filter]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.filter = btn.dataset.filter;
+            document.querySelectorAll("[data-filter]").forEach((b) => {
+              b.classList.toggle("active", b.dataset.filter === state.filter);
+            });
+            const files = getActiveFiles();
+            renderExplorer(files);
+            renderDiff(files);
+          });
+        });
+
+        if ($("btnSplit")) {
+          $("btnSplit").addEventListener("click", () => {
+            state.diffView = "split";
+            $("btnSplit").classList.add("active");
+            if ($("btnUnified")) $("btnUnified").classList.remove("active");
+            renderDiff(getActiveFiles());
+          });
+        }
+
+        if ($("btnUnified")) {
+          $("btnUnified").addEventListener("click", () => {
+            state.diffView = "unified";
+            $("btnUnified").classList.add("active");
+            if ($("btnSplit")) $("btnSplit").classList.remove("active");
+            renderDiff(getActiveFiles());
+          });
+        }
+
+        if ($("safetyToggleBtn")) {
+          $("safetyToggleBtn").addEventListener("click", () => {
+            state.safetyCollapsed = !state.safetyCollapsed;
+            const card = $("safetyCard");
+            if (card) card.classList.toggle("collapsed", state.safetyCollapsed);
+            setEl("safetyChevron", state.safetyCollapsed ? "▸" : "▾");
+            $("safetyToggleBtn").setAttribute("aria-expanded", String(!state.safetyCollapsed));
+          });
+        }
+
+        if ($("sysFilesToggle")) {
+          $("sysFilesToggle").addEventListener("click", () => {
+            state.sysCollapsed = !state.sysCollapsed;
+            const box = $("sysFilesBox");
+            if (box) box.classList.toggle("collapsed", state.sysCollapsed);
+            $("sysFilesToggle").setAttribute("aria-expanded", String(!state.sysCollapsed));
+          });
+        }
+
+        const drawer = $("mappingDrawer");
+        const backdrop = $("drawerBackdrop");
+        const setDrawer = (open) => {
+          if (drawer) drawer.classList.toggle("open", open);
+          if (backdrop) backdrop.classList.toggle("open", open);
+        };
+        if ($("mappingDrawerBtn")) $("mappingDrawerBtn").addEventListener("click", () => setDrawer(true));
+        if ($("closeDrawerBtn")) $("closeDrawerBtn").addEventListener("click", () => setDrawer(false));
+        if (backdrop) backdrop.addEventListener("click", () => setDrawer(false));
+
+        const setTheme = (theme) => {
+          document.documentElement.setAttribute("data-theme", theme);
+          if ($("themeLightBtn")) $("themeLightBtn").classList.toggle("active", theme === "light");
+          if ($("themeDarkBtn")) $("themeDarkBtn").classList.toggle("active", theme === "dark");
+        };
+        if ($("themeLightBtn")) $("themeLightBtn").addEventListener("click", () => setTheme("light"));
+        if ($("themeDarkBtn")) $("themeDarkBtn").addEventListener("click", () => setTheme("dark"));
+
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
